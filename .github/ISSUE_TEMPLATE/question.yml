@@ -1,0 +1,45 @@
+name: Proposer une question
+description: Ajoute une question au Grand Quiz. Elle sera relue avant d'arriver sur la TV.
+title: "Question : "
+labels: ["proposition"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de participer ! Écris une question avec **une seule bonne réponse**, et trois mauvaises réponses crédibles.
+        Une fois validée, elle apparaîtra sur la TV au prochain lancement du jeu.
+  - type: textarea
+    id: question
+    attributes: { label: Question, placeholder: "Quelle est la capitale de l'Italie ?" }
+    validations: { required: true }
+  - type: input
+    id: a
+    attributes: { label: Réponse A }
+    validations: { required: true }
+  - type: input
+    id: b
+    attributes: { label: Réponse B }
+    validations: { required: true }
+  - type: input
+    id: c
+    attributes: { label: Réponse C }
+    validations: { required: true }
+  - type: input
+    id: d
+    attributes: { label: Réponse D }
+    validations: { required: true }
+  - type: dropdown
+    id: bonne
+    attributes: { label: Bonne réponse, options: [A, B, C, D] }
+    validations: { required: true }
+  - type: dropdown
+    id: theme
+    attributes: { label: Thème, options: [Géographie, Histoire, Sport, Télévision, Cinéma, Culture générale, Autre] }
+    validations: { required: true }
+  - type: dropdown
+    id: difficulte
+    attributes: { label: Difficulté, options: [Facile, Moyenne, Difficile] }
+    validations: { required: true }
+  - type: input
+    id: auteur
+    attributes: { label: "Ton prénom (facultatif, pour te remercier)" }

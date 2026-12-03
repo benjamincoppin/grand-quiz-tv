@@ -42,8 +42,11 @@ public class Store {
         cfgFile = new File(dir, "config.json");
         media.mkdirs();
         try {
-            if (!packsFile.exists()) installDefaults();
+            boolean first = !packsFile.exists();
+            if (first) installDefaults();
             packs = new JSONArray(readFile(packsFile));
+            boolean hasShared = false; for (int i = 0; i < packs.length(); i++) if (packs.optJSONObject(i).optBoolean("shared")) hasShared = true;
+            if (!hasShared) loadBundledShared();
         } catch (Exception e) { packs = new JSONArray(); }
         try { config = cfgFile.exists() ? new JSONObject(readFile(cfgFile)) : new JSONObject(); } catch (Exception e) { config = new JSONObject(); }
         if (!config.has("password")) { try { config.put("password", "quiz"); } catch (Exception ignored) { } saveConfig(); }
@@ -60,6 +63,42 @@ public class Store {
         File tmp = new File(f.getPath() + ".tmp");
         try (FileOutputStream o = new FileOutputStream(tmp)) { o.write(data); }
         if (!tmp.renameTo(f)) { f.delete(); tmp.renameTo(f); }
+    }
+    static final String RAW = "https://raw.githubusercontent.com/" + BuildConfig.REPO + "/main/questions/";
+    /** Packs partagés : fichiers CSV du dossier questions/ du dépôt GitHub (remplacés à chaque synchronisation). */
+    JSONArray sharedFrom(String indexJson, java.util.function.Function<String, String> loader) throws Exception {
+        JSONArray idx = new JSONArray(indexJson), out = new JSONArray();
+        for (int i = 0; i < idx.length(); i++) {
+            JSONObject e = idx.optJSONObject(i); String file = e.optString("file");
+            String csv; try { csv = loader.apply(file); } catch (Exception ex) { continue; }
+            if (csv == null) continue;
+            JSONArray qs = new JSONArray();
+            for (JSONObject q : parseCSV(csv)) { q.put("id", "gh" + md5(q.optString("text"))); qs.put(q); }
+            out.put(new JSONObject().put("id", "gh-" + file.replace(".csv", "")).put("name", e.optString("name", file)).put("shared", true).put("questions", qs));
+        }
+        return out;
+    }
+    synchronized void mergeShared(JSONArray shared) throws Exception {
+        JSONArray np = new JSONArray();
+        for (int i = 0; i < packs.length(); i++) if (!packs.optJSONObject(i).optBoolean("shared")) np.put(packs.optJSONObject(i));
+        for (int i = 0; i < shared.length(); i++) np.put(shared.optJSONObject(i));
+        packs = np; savePacks(false);
+    }
+    void loadBundledShared() {
+        try {
+            AssetManager am = ctx.getAssets();
+            mergeShared(sharedFrom(new String(readAll(am.open("questions/packs.json")), StandardCharsets.UTF_8), f -> {
+                try { return new String(readAll(am.open("questions/" + f)), StandardCharsets.UTF_8); } catch (Exception e) { return null; }
+            }));
+        } catch (Exception ignored) { }
+    }
+    /** Télécharge les questions partagées depuis GitHub. Renvoie true si elles ont été mises à jour. */
+    boolean syncShared() {
+        try {
+            JSONArray sh = sharedFrom(Updater.get(RAW + "packs.json"), f -> { try { return Updater.get(RAW + f); } catch (Exception e) { return null; } });
+            if (sh.length() == 0) return false;
+            mergeShared(sh); return true;
+        } catch (Exception e) { return false; }
     }
     void installDefaults() throws Exception {
         AssetManager am = ctx.getAssets();
@@ -181,6 +220,7 @@ public class Store {
         catch (Exception e) { return "0"; }
     }
     synchronized void queueAllTTS() {
+        if (true) return; // lecture en direct par la TV (voir page TV) : pas de fichiers à générer
         if (!ttsReady) return;
         for (int i = 0; i < packs.length(); i++) {
             JSONArray qs = packs.optJSONObject(i).optJSONArray("questions");

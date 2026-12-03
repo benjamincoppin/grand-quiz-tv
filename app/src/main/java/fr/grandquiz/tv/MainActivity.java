@@ -75,6 +75,8 @@ public class MainActivity extends Activity {
         hideBars();
         web.postDelayed(() -> web.loadUrl("http://127.0.0.1:" + PORT + "/tv"), 300);
         web.requestFocus();
+        web.postDelayed(() -> Updater.check(this, true), 6000);
+        new Thread(() -> { if (store.syncShared() && server != null) server.game.run(server.game::sync); }).start();
     }
 
     void js(String code) { runOnUiThread(() -> { if (web != null) web.evaluateJavascript(code, null); }); }
@@ -87,7 +89,7 @@ public class MainActivity extends Activity {
     class Bridge {
         @JavascriptInterface public void speak(String text) {
             if (voice == null) { js("window.__ttsDone && window.__ttsDone()"); return; }
-            voice.speak(text, TextToSpeech.QUEUE_FLUSH, null, "tv");
+            store.applyVoiceTo(voice); voice.speak(text, TextToSpeech.QUEUE_FLUSH, null, "tv");
         }
         @JavascriptInterface public void stopSpeak() { if (voice != null) voice.stop(); }
         @JavascriptInterface public String url() { return "http://" + localIP() + ":" + PORT + "/"; }

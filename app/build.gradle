@@ -7,11 +7,24 @@ android {
         applicationId 'fr.grandquiz.tv'
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+        versionName "1." + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+        buildConfigField 'String', 'REPO', '"benjamincoppin/grand-quiz-tv"'
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        fixe {
+            def ks = file('release.jks')
+            if (ks.exists()) {
+                storeFile ks
+                storePassword System.getenv('KEYSTORE_PASSWORD') ?: 'grandquiz'
+                keyAlias 'grandquiz'
+                keyPassword System.getenv('KEYSTORE_PASSWORD') ?: 'grandquiz'
+            }
+        }
     }
     buildTypes {
-        release { minifyEnabled false; signingConfig signingConfigs.debug }
+        release { minifyEnabled false; signingConfig file('release.jks').exists() ? signingConfigs.fixe : signingConfigs.debug }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

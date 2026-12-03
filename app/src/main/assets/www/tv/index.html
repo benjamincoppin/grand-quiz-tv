@@ -10,8 +10,8 @@
 :root{--gold:#ffc53d;--ink:#16123a;--c0:#e8384f;--c1:#2f7bff;--c2:#ffb703;--c3:#21b866}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#05031a;overflow:hidden;font-family:"Baloo 2","Nunito","Trebuchet MS",system-ui,sans-serif;color:#fff}
-#fit{position:fixed;inset:0;display:grid;place-items:center}
-#stage{width:1920px;height:1080px;position:relative;overflow:hidden;transform-origin:center;
+#fit{position:fixed;left:0;top:0;right:0;bottom:0;overflow:hidden;background:#05031a}
+#stage{width:1920px;height:1080px;position:absolute;left:0;top:0;overflow:hidden;transform-origin:0 0;
  background:radial-gradient(ellipse 80% 70% at 50% -10%,#4a39c9 0,#1c1268 45%,#090530 100%)}
 .spot{position:absolute;top:-30%;width:36%;height:150%;background:linear-gradient(180deg,rgba(255,215,120,.32),rgba(255,215,120,0) 70%);filter:blur(10px);pointer-events:none;animation:sway 9s ease-in-out infinite}
 .spot.l{left:2%;transform-origin:50% 0;rotate:18deg}.spot.r{right:2%;transform-origin:50% 0;rotate:-18deg;animation-delay:-4.5s}
@@ -173,8 +173,12 @@ html.offline #stage::after{content:"Connexion au serveur…";position:absolute;i
 {
 // ---------- mise à l'échelle 1920×1080 ----------
 const stage = document.getElementById('stage');
-function fit() { const s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `scale(${s})`; }
-addEventListener('resize', fit); fit();
+function fit() {
+  const W = document.documentElement.clientWidth || innerWidth, H = document.documentElement.clientHeight || innerHeight;
+  const s = Math.min(W / 1920, H / 1080);
+  stage.style.transform = `translate(${(W - 1920 * s) / 2}px, ${(H - 1080 * s) / 2}px) scale(${s})`;
+}
+addEventListener('resize', fit); addEventListener('load', fit); fit(); setTimeout(fit, 300); setTimeout(fit, 1500);
 const $ = id => document.getElementById(id);
 const SP = n => '/sprites/' + n + '.png';
 

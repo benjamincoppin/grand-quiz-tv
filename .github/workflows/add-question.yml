@@ -1,0 +1,28 @@
+name: Ajouter une question validée
+on:
+  issues:
+    types: [labeled]
+permissions:
+  contents: write
+  issues: write
+jobs:
+  add:
+    if: github.event.label.name == 'validée'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: add
+        run: python3 .github/scripts/add_question.py
+      - if: steps.add.outputs.result == 'added'
+        run: |
+          git config user.name "Le Grand Quiz"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add questions
+          git commit -m "Nouvelle question (#${{ github.event.issue.number }})"
+          git push
+          gh issue comment ${{ github.event.issue.number }} --body "Merci ! La question est ajoutée : elle apparaîtra sur la TV au prochain lancement du jeu."
+          gh issue close ${{ github.event.issue.number }}
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - if: steps.add.outputs.result != 'added'
+        run: gh issue comment ${{ github.event.issue.number }} --body "La question n'a pas pu être ajoutée (${{ steps.add.outputs.result }}) : vérifie qu'elle n'existe pas déjà et que les 4 réponses sont remplies et différentes."
+        env: { GH_TOKEN: "${{ github.token }}" }

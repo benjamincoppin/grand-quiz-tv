@@ -141,7 +141,7 @@ public class WebServer extends NanoWSD {
                     for (int i = 0; i < v.length(); i++) {
                         JSONObject pk = v.optJSONObject(i); JSONArray qs = pk.optJSONArray("questions"), nq = new JSONArray();
                         for (int k = 0; qs != null && k < qs.length(); k++) nq.put(Store.normQ(qs.optJSONObject(k)));
-                        out.put(new JSONObject().put("id", pk.optString("id", "").isEmpty() ? Store.uid() : pk.optString("id")).put("name", pk.optString("name", "Sans nom")).put("questions", nq));
+                        out.put(new JSONObject().put("id", pk.optString("id", "").isEmpty() ? Store.uid() : pk.optString("id")).put("name", pk.optString("name", "Sans nom")).put("shared", pk.optBoolean("shared")).put("questions", nq));
                     }
                     synchronized (store) { store.packs = out; }
                     store.savePacks(true); game.run(game::sync);
@@ -185,6 +185,7 @@ public class WebServer extends NanoWSD {
                 return json(new JSONObject().put("ok", true));
             }
             case "ttsstatus": return json(new JSONObject().put("pending", store.ttsPending()));
+            case "sync": { boolean ok = store.syncShared(); game.run(game::sync); return json(new JSONObject().put("ok", ok)); }
         }
         return json(new JSONObject().put("error", "inconnu"), Response.Status.NOT_FOUND);
     }

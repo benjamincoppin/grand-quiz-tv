@@ -1,0 +1,9 @@
+[
+ {"file": "geographie.csv", "name": "Géographie"},
+ {"file": "histoire.csv", "name": "Histoire"},
+ {"file": "sport.csv", "name": "Sport"},
+ {"file": "television.csv", "name": "Télévision"},
+ {"file": "cinema.csv", "name": "Cinéma"},
+ {"file": "culture_generale.csv", "name": "Culture générale"},
+ {"file": "communaute.csv", "name": "Questions de la communauté"}
+]

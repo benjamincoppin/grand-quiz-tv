@@ -1,6 +1,7 @@
 name: Compiler l'APK
 on:
   push:
+    paths-ignore: ['questions/**', '.github/ISSUE_TEMPLATE/**', '.github/scripts/**', '.github/workflows/add-question.yml', 'README.md']
   workflow_dispatch:
 permissions:
   contents: write
@@ -13,7 +14,14 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
+      - name: Clé de signature
+        env: { KEYSTORE_B64: "${{ secrets.KEYSTORE_B64 }}" }
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > app/release.jks; echo "Clé fixe utilisée"; else echo "::warning::Secret KEYSTORE_B64 absent : APK signé avec une clé temporaire (pas de mise à jour automatique possible)"; fi
+      - name: Copier les questions partagées dans l'appli
+        run: mkdir -p app/src/main/assets/questions && cp questions/* app/src/main/assets/questions/ 2>/dev/null || true
       - name: Compiler
+        env: { KEYSTORE_PASSWORD: "${{ secrets.KEYSTORE_PASSWORD }}" }
         run: gradle --no-daemon assembleRelease
       - name: Renommer
         run: cp app/build/outputs/apk/release/app-release.apk LeGrandQuiz-TV.apk
