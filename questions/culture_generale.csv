@@ -1,0 +1,203 @@
+question;reponse_A;reponse_B;reponse_C;reponse_D;bonne (A-D);difficulte (1-3);temps (s);theme
+Combien de jours compte une année bissextile ?;364;365;366;367;C;1;12;Culture générale
+Combien de couleurs compte un arc-en-ciel ?;Sept;Cinq;Six;Huit;A;1;12;Culture générale
+Quelle est la langue la plus parlée au Brésil ?;L'espagnol;Le portugais;Le brésilien;L'anglais;B;1;15;Culture générale
+Combien de minutes y a-t-il dans une journée ?;1 240;2 400;1 040;1 440;D;2;20;Culture générale
+Quel animal est le symbole de la France ?;L'aigle;Le lion;Le coq;L'ours;C;1;12;Culture générale
+Quelle est la monnaie du Japon ?;Le yen;Le won;Le yuan;Le ringgit;A;1;12;Culture générale
+Combien de pattes a une araignée ?;Six;Huit;Dix;Douze;B;1;12;Culture générale
+Quelle planète est la plus proche du Soleil ?;Vénus;Mars;La Terre;Mercure;D;1;12;Culture générale
+Quel est le symbole chimique de l'or ?;Or;Ag;Au;Go;C;2;15;Culture générale
+Quel est le plus grand mammifère du monde ?;La baleine bleue;L'éléphant d'Afrique;Le cachalot;La girafe;A;1;15;Culture générale
+Combien d'os compte le squelette d'un adulte ?;156;206;306;256;B;3;20;Culture générale
+À quelle température l'eau bout-elle au niveau de la mer ?;90 degrés;110 degrés;120 degrés;100 degrés;D;1;12;Culture générale
+Quelle planète est surnommée la planète rouge ?;Mars;Jupiter;Saturne;Vénus;A;1;12;Culture générale
+Quel gaz les plantes absorbent-elles pour faire la photosynthèse ?;L'oxygène;L'azote;Le dioxyde de carbone;L'hélium;C;2;15;Culture générale
+Qui a peint « La Joconde » ?;Michel-Ange;Léonard de Vinci;Raphaël;Botticelli;B;1;12;Culture générale
+Qui a écrit « Les Misérables » ?;Émile Zola;Alexandre Dumas;Honoré de Balzac;Victor Hugo;D;1;15;Culture générale
+Combien de touches compte un piano classique ?;88;76;92;64;A;3;20;Culture générale
+Qui a écrit « Le Petit Prince » ?;Jules Verne;Marcel Pagnol;Antoine de Saint-Exupéry;Jean de La Fontaine;C;1;12;Culture générale
+Quel compositeur est devenu sourd mais a continué à composer ?;Mozart;Beethoven;Bach;Chopin;B;2;15;Culture générale
+Quel est l'ingrédient principal du guacamole ?;La tomate;Le concombre;Le poivron;L'avocat;D;1;12;Culture générale
+Quel fromage est fabriqué au lait de brebis dans l'Aveyron ?;Le roquefort;Le comté;Le brie;Le reblochon;A;2;15;Culture générale
+Quelle ville est célèbre pour sa moutarde ?;Lyon;Bordeaux;Dijon;Nancy;C;1;12;Culture générale
+Combien de côtés a un hexagone ?;Cinq;Six;Sept;Huit;B;1;10;Culture générale
+Combien de faces a un dé classique ?;Quatre;Huit;Cinq;Six;D;1;10;Culture générale
+Quelle est la somme des faces opposées d'un dé classique ?;Sept;Six;Huit;Dix;A;2;15;Culture générale
+Combien de cartes compte un jeu de belote ?;52;54;32;40;C;2;15;Culture générale
+Combien de cartes compte un jeu classique sans jokers ?;32;52;54;48;B;1;12;Culture générale
+Combien de secondes y a-t-il dans une heure ?;600;1 000;6 000;3 600;D;1;15;Culture générale
+Combien de mois ont 31 jours dans l'année ?;Sept;Six;Cinq;Huit;A;2;15;Culture générale
+Combien y a-t-il de zéros dans un million ?;Cinq;Sept;Six;Neuf;C;1;12;Culture générale
+Comment écrit-on 10 en chiffres romains ?;V;X;L;C;B;1;10;Culture générale
+Que vaut le chiffre romain L ?;5;100;500;50;D;2;15;Culture générale
+Que vaut le chiffre romain M ?;1 000;500;100;10 000;A;1;12;Culture générale
+Quel est le résultat de 7 fois 8 ?;54;48;56;64;C;1;10;Culture générale
+Combien de degrés compte un angle droit ?;45;90;180;360;B;1;10;Culture générale
+Combien de degrés compte la somme des angles d'un triangle ?;90;360;270;180;D;2;15;Culture générale
+Quelle est la racine carrée de 81 ?;9;8;7;18;A;1;12;Culture générale
+Comment appelle-t-on un polygone à huit côtés ?;Un hexagone;Un décagone;Un octogone;Un heptagone;C;1;12;Culture générale
+Quel nombre est représenté par la lettre grecque π, arrondi au centième ?;2,72;3,14;1,62;3,41;B;1;12;Culture générale
+Quel est l'organe qui pompe le sang dans le corps ?;Le foie;Le poumon;Le rein;Le cœur;D;1;10;Culture générale
+Combien de dents a un adulte avec ses dents de sagesse ?;32;28;30;36;A;2;15;Culture générale
+Quel est le plus grand organe du corps humain ?;Le foie;Le cerveau;La peau;L'intestin;C;2;15;Culture générale
+Combien de chambres compte le cœur humain ?;Deux;Quatre;Trois;Six;B;2;15;Culture générale
+Quel groupe sanguin est appelé donneur universel ?;AB+;A+;B-;O-;D;2;15;Culture générale
+Quelle vitamine le corps fabrique-t-il grâce au soleil ?;La vitamine D;La vitamine C;La vitamine A;La vitamine B12;A;2;15;Culture générale
+Combien de sens possède l'être humain selon la liste traditionnelle ?;Quatre;Six;Cinq;Sept;C;1;10;Culture générale
+Quel os est le plus long du corps humain ?;L'humérus;Le fémur;Le tibia;La colonne vertébrale;B;2;15;Culture générale
+Quel est le satellite naturel de la Terre ?;Le Soleil;Mars;Phobos;La Lune;D;1;10;Culture générale
+Quelle est la plus grande planète du système solaire ?;Jupiter;Saturne;Neptune;La Terre;A;1;12;Culture générale
+Quelle planète est célèbre pour ses anneaux ?;Mars;Uranus;Saturne;Mercure;C;1;10;Culture générale
+Combien de planètes compte le système solaire depuis 2006 ?;Neuf;Huit;Sept;Dix;B;1;12;Culture générale
+Quel astre a été déclassé en planète naine en 2006 ?;Mercure;Cérès;Neptune;Pluton;D;2;15;Culture générale
+Quelle est l'étoile la plus proche de la Terre ?;Le Soleil;Proxima du Centaure;L'étoile Polaire;Sirius;A;2;15;Culture générale
+Combien de temps met la lumière du Soleil pour atteindre la Terre ?;Environ 8 secondes;Environ 8 heures;Environ 8 minutes;Environ 8 jours;C;3;20;Culture générale
+Quel astronaute français a séjourné dans la Station spatiale internationale en 2016-2017 et en 2021 ?;Jean-Loup Chrétien;Thomas Pesquet;Patrick Baudry;Claudie Haigneré;B;1;12;Culture générale
+Quelle est la formule chimique de l'eau ?;CO2;O2;NaCl;H2O;D;1;10;Culture générale
+Quel gaz respirons-nous pour vivre ?;L'oxygène;L'azote;L'hydrogène;L'hélium;A;1;10;Culture générale
+Quel gaz est le plus abondant dans l'air ?;L'oxygène;Le dioxyde de carbone;L'azote;L'argon;C;2;15;Culture générale
+À quelle température l'eau gèle-t-elle ?;-10 degrés;0 degré;4 degrés;-5 degrés;B;1;10;Culture générale
+Quel métal est liquide à température ambiante ?;Le plomb;L'étain;Le zinc;Le mercure;D;2;15;Culture générale
+Quel est le symbole chimique du fer ?;Fe;Fr;Ir;F;A;2;15;Culture générale
+Quel scientifique a établi le tableau périodique des éléments ?;Lavoisier;Newton;Mendeleïev;Pasteur;C;3;20;Culture générale
+Quel animal est le plus rapide sur terre ?;Le lion;Le guépard;L'antilope;Le lévrier;B;1;12;Culture générale
+Quel est le plus grand animal terrestre ?;La girafe;Le rhinocéros;L'hippopotame;L'éléphant d'Afrique;D;1;12;Culture générale
+Quel animal a le cou le plus long ?;La girafe;L'autruche;Le flamant rose;Le chameau;A;1;10;Culture générale
+Combien de bosses a un dromadaire ?;Deux;Trois;Une;Aucune;C;1;12;Culture générale
+Comment s'appelle le petit de la vache ?;Le poulain;Le veau;L'agneau;Le chevreau;B;1;10;Culture générale
+Comment s'appelle le petit du cheval ?;Le veau;Le chevreau;Le faon;Le poulain;D;1;10;Culture générale
+Comment s'appelle la femelle du sanglier ?;La laie;La biche;La hase;La truie;A;2;15;Culture générale
+Comment s'appelle le cri du cheval ?;Il brame;Il barrit;Il hennit;Il rugit;C;2;15;Culture générale
+Quel animal barrit ?;Le lion;L'éléphant;Le cerf;Le loup;B;2;15;Culture générale
+Quel mammifère est capable de voler ?;L'écureuil volant;Le colibri;Le poisson volant;La chauve-souris;D;1;12;Culture générale
+Quel oiseau ne vole pas mais court très vite ?;L'autruche;Le pingouin;Le pélican;Le canard;A;1;12;Culture générale
+Où vivent les manchots empereurs ?;En Arctique;En Islande;En Antarctique;Au Groenland;C;2;15;Culture générale
+Combien de pattes a un insecte ?;Quatre;Six;Huit;Dix;B;1;10;Culture générale
+Comment s'appelle la transformation de la chenille en papillon ?;La germination;La mue;L'éclosion;La métamorphose;D;1;12;Culture générale
+Quel insecte fabrique le miel ?;L'abeille;La guêpe;Le frelon;Le bourdon seul;A;1;10;Culture générale
+Combien de bras a une pieuvre ?;Six;Dix;Huit;Douze;C;1;10;Culture générale
+Quel est le plus grand poisson du monde ?;Le grand requin blanc;Le requin-baleine;Le thon rouge;L'espadon;B;2;15;Culture générale
+Quel animal est connu pour changer de couleur ?;Le gecko;Le lézard vert;L'iguane;Le caméléon;D;1;10;Culture générale
+Quel animal vit dans une ruche ?;L'abeille;La fourmi;La termite;La guêpe des sables;A;1;10;Culture générale
+Quel arbre produit des glands ?;Le hêtre;Le châtaignier;Le chêne;Le noyer;C;1;12;Culture générale
+De quelle plante tire-t-on le chocolat ?;Le caféier;Le cacaoyer;Le vanillier;Le palmier;B;1;12;Culture générale
+De quel pays la pizza est-elle originaire ?;La Grèce;L'Espagne;Les États-Unis;L'Italie;D;1;10;Culture générale
+De quel pays les sushis sont-ils originaires ?;Le Japon;La Chine;La Corée;La Thaïlande;A;1;10;Culture générale
+Quel est l'ingrédient principal du houmous ?;La lentille;Le haricot;Le pois chiche;La fève;C;1;12;Culture générale
+Quel fruit sec entre dans la frangipane de la galette des rois ?;La noisette;L'amande;La pistache;La noix;B;1;12;Culture générale
+Quel légume est l'ingrédient principal de la ratatouille avec la tomate et l'aubergine ?;La pomme de terre;Le poireau;La carotte;La courgette;D;1;12;Culture générale
+Quelle région est célèbre pour la choucroute ?;L'Alsace;La Bretagne;La Provence;La Normandie;A;1;12;Culture générale
+Quelle spécialité du Nord se mange avec des frites et une bière ?;La raclette;La fondue;La carbonade flamande;La bouillabaisse;C;2;15;Culture générale
+Quel fromage du Nord est surnommé le vieux puant ?;Le maroilles;Le vieux-lille;Le camembert;La mimolette;B;2;15;Culture générale
+Quelle soupe de poissons est une spécialité de Marseille ?;La garbure;Le pot-au-feu;La potée;La bouillabaisse;D;1;12;Culture générale
+Quel fromage est indispensable à la tartiflette ?;Le reblochon;Le comté;La raclette;Le beaufort;A;1;12;Culture générale
+De quelle région vient le kouign-amann ?;L'Alsace;La Normandie;La Bretagne;Le Pays basque;C;1;12;Culture générale
+Quel est le nom de la grande galette bretonne au sarrasin ?;La crêpe dentelle;La galette complète;La flognarde;Le far;B;2;15;Culture générale
+Quelle boisson pétillante est produite dans la région de Reims et d'Épernay ?;Le cidre;Le crémant;Le mousseux;Le champagne;D;1;10;Culture générale
+Quelle boisson est obtenue à partir de pommes en Normandie et en Bretagne ?;Le cidre;Le poiré;Le calvados uniquement;Le kir;A;1;10;Culture générale
+Qui a écrit « Les Fables » ?;Molière;Charles Perrault;Jean de La Fontaine;Racine;C;1;10;Culture générale
+Quel animal mange le fromage du corbeau dans la fable de La Fontaine ?;Le loup;Le renard;Le chat;La souris;B;1;10;Culture générale
+Qui a écrit les contes du « Petit Chaperon rouge » et de « Cendrillon » ?;Les frères Grimm;Andersen;La Fontaine;Charles Perrault;D;2;15;Culture générale
+Qui a écrit « Le Tour du monde en quatre-vingts jours » ?;Jules Verne;Alexandre Dumas;Victor Hugo;Hergé;A;1;12;Culture générale
+Qui a écrit « Les Trois Mousquetaires » ?;Victor Hugo;Émile Zola;Alexandre Dumas;Molière;C;1;12;Culture générale
+Comment s'appellent les trois mousquetaires de Dumas ?;D'Artagnan, Athos et Porthos;Athos, Porthos et Aramis;Aramis, D'Artagnan et Tréville;Athos, Planchet et Aramis;B;2;15;Culture générale
+Qui a écrit « Le Malade imaginaire » ?;Racine;Corneille;Voltaire;Molière;D;1;12;Culture générale
+Quel auteur a créé le détective Sherlock Holmes ?;Arthur Conan Doyle;Agatha Christie;Edgar Allan Poe;Maurice Leblanc;A;2;15;Culture générale
+Quel auteur a créé le gentleman cambrioleur Arsène Lupin ?;Gaston Leroux;Georges Simenon;Maurice Leblanc;Jules Verne;C;2;15;Culture générale
+Quelle romancière a créé Hercule Poirot ?;J. K. Rowling;Agatha Christie;Mary Higgins Clark;Fred Vargas;B;1;12;Culture générale
+Qui a écrit la saga « Harry Potter » ?;Suzanne Collins;Stephenie Meyer;Philip Pullman;J. K. Rowling;D;1;10;Culture générale
+Qui a écrit « Le Seigneur des anneaux » ?;J. R. R. Tolkien;C. S. Lewis;George R. R. Martin;Terry Pratchett;A;1;12;Culture générale
+Qui a dessiné les aventures de Tintin ?;Goscinny;Franquin;Hergé;Uderzo;C;1;10;Culture générale
+Quels auteurs ont créé Astérix ?;Hergé et Jacobs;Goscinny et Uderzo;Morris et Goscinny;Franquin et Jidéhem;B;1;12;Culture générale
+Quel cow-boy tire plus vite que son ombre ?;Blueberry;Buffalo Bill;Jolly Jumper;Lucky Luke;D;1;10;Culture générale
+Comment s'appelle le cheval de Lucky Luke ?;Jolly Jumper;Rantanplan;Tornado;Silver;A;1;10;Culture générale
+Quel personnage de BD est un gaffeur qui travaille au journal Spirou ?;Spirou;Fantasio;Gaston Lagaffe;Titeuf;C;1;12;Culture générale
+Quel petit garçon de BD a une mèche blonde en forme d'épi ?;Le Petit Spirou;Titeuf;Boule;Cédric;B;1;12;Culture générale
+Quel peintre a coupé une partie de son oreille ?;Paul Gauguin;Claude Monet;Pablo Picasso;Vincent van Gogh;D;1;12;Culture générale
+Quel peintre a réalisé la série des « Nymphéas » ?;Claude Monet;Auguste Renoir;Edgar Degas;Paul Cézanne;A;1;12;Culture générale
+Quel tableau de Monet a donné son nom à l'impressionnisme ?;Les Nymphéas;La Gare Saint-Lazare;Impression, soleil levant;Le Déjeuner sur l'herbe;C;2;15;Culture générale
+Quel peintre espagnol est l'un des fondateurs du cubisme ?;Salvador Dalí;Pablo Picasso;Joan Miró;Diego Velázquez;B;1;12;Culture générale
+Quel peintre est célèbre pour ses montres molles ?;René Magritte;Pablo Picasso;Henri Matisse;Salvador Dalí;D;2;15;Culture générale
+Quel artiste a peint le plafond de la chapelle Sixtine ?;Michel-Ange;Raphaël;Léonard de Vinci;Le Caravage;A;2;15;Culture générale
+Dans quel musée est exposée « La Joconde » ?;Le musée d'Orsay;Le musée du Prado;Le musée du Louvre;Le British Museum;C;1;10;Culture générale
+Quel sculpteur a réalisé « Le Penseur » ?;Camille Claudel;Auguste Rodin;Bartholdi;Michel-Ange;B;2;15;Culture générale
+Qui a conçu la statue de la Liberté ?;Gustave Eiffel;Auguste Rodin;Le Corbusier;Auguste Bartholdi;D;2;15;Culture générale
+Combien de marches faut-il gravir pour atteindre le 2e étage de la tour Eiffel ?;674;300;1 665;1 000;A;3;20;Culture générale
+Quel compositeur autrichien a écrit « La Flûte enchantée » ?;Beethoven;Schubert;Mozart;Haydn;C;2;15;Culture générale
+Quel compositeur a écrit « Les Quatre Saisons » ?;Bach;Vivaldi;Mozart;Haendel;B;2;15;Culture générale
+Quel compositeur a écrit l'« Hymne à la joie », hymne de l'Union européenne ?;Mozart;Wagner;Verdi;Beethoven;D;2;15;Culture générale
+Combien de cordes a une guitare classique ?;Six;Quatre;Cinq;Douze;A;1;10;Culture générale
+Combien de notes compte une gamme de do majeur sans répéter le do ?;Huit;Cinq;Sept;Douze;C;1;12;Culture générale
+Quel instrument joue-t-on avec un archet ?;La trompette;Le violon;La harpe;La flûte;B;1;10;Culture générale
+Quelle famille d'instruments comprend la trompette et le trombone ?;Les bois;Les cordes;Les percussions;Les cuivres;D;1;12;Culture générale
+Quel chanteur français est surnommé « l'idole des jeunes » ?;Johnny Hallyday;Eddy Mitchell;Claude François;Michel Sardou;A;1;10;Culture générale
+Quel chanteur a chanté « Comme d'habitude », devenu « My Way » ?;Michel Sardou;Charles Aznavour;Claude François;Serge Gainsbourg;C;2;15;Culture générale
+Quelle chanteuse a interprété « La Vie en rose » ?;Dalida;Édith Piaf;Barbara;Juliette Gréco;B;1;10;Culture générale
+Quel chanteur a écrit « La Bohème » ?;Jacques Brel;Georges Brassens;Gilbert Bécaud;Charles Aznavour;D;2;15;Culture générale
+Quel groupe britannique a chanté « Yesterday » et « Let It Be » ?;Les Beatles;Les Rolling Stones;Queen;Pink Floyd;A;1;10;Culture générale
+Quel chanteur était surnommé le roi du rock'n'roll ?;Chuck Berry;Little Richard;Elvis Presley;Jerry Lee Lewis;C;1;10;Culture générale
+Quel chanteur est surnommé le roi de la pop ?;Prince;Michael Jackson;Elton John;Freddie Mercury;B;1;10;Culture générale
+Quel pas de danse a rendu célèbre Michael Jackson ?;Le twist;Le jerk;Le madison;Le moonwalk;D;1;10;Culture générale
+Quel groupe a chanté « Bohemian Rhapsody » ?;Queen;Genesis;The Who;Led Zeppelin;A;1;10;Culture générale
+Quel groupe français de musique électronique portait des casques de robots ?;Justice;Air;Daft Punk;Cassius;C;1;12;Culture générale
+Quel DJ français a produit « Titanium » ?;Martin Solveig;David Guetta;Bob Sinclar;DJ Snake;B;1;12;Culture générale
+Quel jour célèbre-t-on la fête de la musique en France ?;Le 14 juillet;Le 1er mai;Le 31 octobre;Le 21 juin;D;1;10;Culture générale
+Quelle fête est célébrée le 1er novembre ?;La Toussaint;Halloween;L'Armistice;Noël;A;1;10;Culture générale
+Quelle fête est célébrée le 31 octobre ?;La Toussaint;La Saint-Jean;Halloween;Mardi gras;C;1;10;Culture générale
+Quel jour mange-t-on traditionnellement des crêpes en France ?;Le jour de l'An;La Chandeleur;Pâques;L'Épiphanie;B;1;12;Culture générale
+Que trouve-t-on dans une galette des rois ?;Une pièce;Une bague;Une noix;Une fève;D;1;10;Culture générale
+Quelle fleur offre-t-on traditionnellement le 1er mai ?;Le muguet;La rose;La tulipe;La jonquille;A;1;10;Culture générale
+Quel saint fête-t-on le 14 février ?;Saint Nicolas;Saint Patrick;Saint Valentin;Saint Jean;C;1;10;Culture générale
+Quel saint distribue des friandises aux enfants le 6 décembre dans le nord et l'est de la France ?;Saint Martin;Saint Nicolas;Saint Éloi;Saint Christophe;B;1;12;Culture générale
+Combien d'années de mariage célèbre-t-on aux noces d'or ?;25;40;60;50;D;2;15;Culture générale
+Combien d'années de mariage célèbre-t-on aux noces d'argent ?;25;10;20;30;A;2;15;Culture générale
+Quelle est la couleur obtenue en mélangeant du bleu et du jaune ?;Le violet;L'orange;Le vert;Le marron;C;1;10;Culture générale
+Quelle est la couleur obtenue en mélangeant du rouge et du blanc ?;L'orange;Le rose;Le violet;Le beige;B;1;10;Culture générale
+Quelles sont les trois couleurs primaires en peinture ?;Rouge, vert, bleu;Noir, blanc, gris;Orange, vert, violet;Rouge, jaune, bleu;D;2;15;Culture générale
+Combien de lettres compte l'alphabet français ?;26;24;28;30;A;1;10;Culture générale
+Quelle est la dernière lettre de l'alphabet grec ?;Alpha;Zêta;Oméga;Pi;C;2;15;Culture générale
+Quel mot désigne un mot qui se lit dans les deux sens, comme « kayak » ?;Un anagramme;Un palindrome;Un acronyme;Un homonyme;B;2;15;Culture générale
+Quel est le pluriel de « cheval » ?;Des chevals;Des chevaux;Des chevaus;Des chevaulx;B;1;10;Culture générale
+Quel est le féminin de « canard » ?;La canarde;La caneton;La poule;La cane;D;1;12;Culture générale
+Comment appelle-t-on une personne qui collectionne les timbres ?;Un philatéliste;Un numismate;Un cartophile;Un bibliophile;A;2;15;Culture générale
+Comment appelle-t-on une personne qui collectionne les pièces de monnaie ?;Un philatéliste;Un tégestophile;Un numismate;Un glycophile;C;2;15;Culture générale
+Quel mot désigne la peur des araignées ?;La claustrophobie;L'arachnophobie;L'agoraphobie;L'acrophobie;B;2;15;Culture générale
+Quel mot désigne la peur d'être enfermé ?;L'arachnophobie;L'agoraphobie;L'acrophobie;La claustrophobie;D;2;15;Culture générale
+Quel est le contraire de « optimiste » ?;Pessimiste;Réaliste;Idéaliste;Fataliste;A;1;10;Culture générale
+Que signifie l'expression « avoir le cafard » ?;Avoir faim;Avoir peur;Être triste;Être en retard;C;1;12;Culture générale
+Que signifie « poser un lapin » ?;Offrir un cadeau;Ne pas venir à un rendez-vous;Faire une blague;Partir en vacances;B;1;12;Culture générale
+Que signifie « coûter les yeux de la tête » ?;Être difficile à voir;Faire peur;Être très fatigant;Coûter très cher;D;1;10;Culture générale
+Que signifie « tomber dans les pommes » ?;S'évanouir;Tomber amoureux;Faire une chute dans un verger;Se tromper;A;1;10;Culture générale
+Que signifie « avoir un poil dans la main » ?;Être malade;Être riche;Être paresseux;Être nerveux;C;1;10;Culture générale
+Combien de joueurs compte une partie d'échecs ?;Un;Deux;Trois;Quatre;B;1;10;Culture générale
+Quelle pièce du jeu d'échecs ne se déplace qu'en diagonale ?;La tour;Le cavalier;Le roi;Le fou;D;1;12;Culture générale
+Quelle pièce du jeu d'échecs se déplace en L ?;Le cavalier;Le fou;La dame;Le pion;A;1;12;Culture générale
+Comment s'appelle la fin d'une partie d'échecs où le roi ne peut plus s'échapper ?;Le pat;La prise;L'échec et mat;Le roque;C;1;10;Culture générale
+Dans quel jeu de société achète-t-on la rue de la Paix ?;Le Scrabble;Le Monopoly;La Bonne Paye;Le Cluedo;B;1;10;Culture générale
+Quelle est la rue la plus chère du Monopoly français ?;Les Champs-Élysées;L'avenue Foch;Le boulevard de Belleville;La rue de la Paix;D;1;12;Culture générale
+Dans quel jeu de société cherche-t-on le coupable, l'arme et le lieu d'un crime ?;Le Cluedo;Le Monopoly;Le Trivial Pursuit;Le Risk;A;1;10;Culture générale
+Dans quel jeu forme-t-on des mots avec des lettres valant des points ?;Le Boggle;Le Pictionary;Le Scrabble;Le Taboo;C;1;10;Culture générale
+Quel jeu vidéo de Nintendo met en scène un plombier moustachu ?;Zelda;Super Mario;Kirby;Metroid;B;1;10;Culture générale
+Comment s'appelle le frère de Mario ?;Wario;Toad;Yoshi;Luigi;D;1;10;Culture générale
+Comment s'appelle la princesse que Mario doit souvent sauver ?;Peach;Zelda;Daisy;Rosalina;A;1;10;Culture générale
+Quel Pokémon jaune est la mascotte de la série ?;Salamèche;Carapuce;Pikachu;Évoli;C;1;10;Culture générale
+Quel jeu vidéo consiste à empiler des pièces géométriques qui tombent ?;Pac-Man;Tetris;Space Invaders;Pong;B;1;10;Culture générale
+Quel personnage jaune mange des pac-gommes en fuyant des fantômes ?;Kirby;Sonic;Mario;Pac-Man;D;1;10;Culture générale
+Quel hérisson bleu est la mascotte de Sega ?;Sonic;Knuckles;Crash;Spyro;A;1;10;Culture générale
+Quel jeu vidéo permet de construire un monde en cubes ?;Fortnite;Roblox;Minecraft;Les Sims;C;1;10;Culture générale
+Quelle entreprise a créé l'iPhone ?;Samsung;Apple;Google;Microsoft;B;1;10;Culture générale
+Qui a fondé Microsoft avec Paul Allen ?;Steve Jobs;Mark Zuckerberg;Jeff Bezos;Bill Gates;D;1;10;Culture générale
+Quel réseau social a été créé par Mark Zuckerberg ?;Facebook;Twitter;Instagram;Snapchat;A;1;10;Culture générale
+Que signifie le sigle « Wi-Fi » dans l'usage courant ?;Un câble électrique;Une carte mémoire;Une connexion sans fil;Un type d'écran;C;1;10;Culture générale
+Combien d'octets y a-t-il dans un kilooctet selon le système international ?;100;1 000;1 024;10 000;B;3;20;Culture générale
+Quel est le numéro d'appel d'urgence européen ?;18;15;17;112;D;1;10;Culture générale
+Quel numéro appelle-t-on pour le SAMU en France ?;15;17;18;112;A;1;10;Culture générale
+Quel numéro appelle-t-on pour les pompiers en France ?;15;17;18;3615;C;1;10;Culture générale
+Quel est le nom de l'Assemblée qui siège au palais du Luxembourg ?;L'Assemblée nationale;Le Sénat;Le Conseil d'État;La Cour des comptes;B;2;15;Culture générale
+Où siège l'Assemblée nationale ?;Au palais de l'Élysée;À l'hôtel Matignon;Au palais du Luxembourg;Au palais Bourbon;D;2;15;Culture générale
+Où réside le président de la République française ?;Au palais de l'Élysée;À l'hôtel Matignon;Au château de Versailles;Au palais Bourbon;A;1;10;Culture générale
+Où réside le Premier ministre français ?;Au palais de l'Élysée;Au palais du Luxembourg;À l'hôtel Matignon;Au Quai d'Orsay;C;2;15;Culture générale
+Pour combien d'années le président de la République française est-il élu ?;Quatre ans;Cinq ans;Six ans;Sept ans;B;1;10;Culture générale
+À quel âge devient-on majeur en France ?;16 ans;21 ans;20 ans;18 ans;D;1;10;Culture générale
+Quelle région de France est célèbre pour ses calvaires, ses menhirs et ses crêpes ?;La Normandie;L'Auvergne;La Bretagne;La Provence;C;1;10;Culture générale

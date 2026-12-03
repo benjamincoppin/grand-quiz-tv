@@ -67,7 +67,7 @@ public class Game {
 
     // ---------- déroulement ----------
     void startGame() {
-        List<JSONObject> all = new ArrayList<>();
+        List<JSONObject> all = new ArrayList<>(); java.util.Set<String> seen = new java.util.HashSet<>();
         JSONArray packs = store.packs;
         for (int i = 0; i < packs.length(); i++) {
             JSONObject p = packs.optJSONObject(i);
@@ -76,7 +76,9 @@ public class Game {
             for (int k = 0; qs != null && k < qs.length(); k++) {
                 JSONObject q = qs.optJSONObject(k); boolean ok = !q.optString("text").isEmpty();
                 for (int a = 0; a < 4; a++) if (q.optJSONArray("answers").optString(a).isEmpty()) ok = false;
-                if (ok) all.add(q);
+                // une même question présente dans plusieurs packs n'est posée qu'une fois
+                String key = java.text.Normalizer.normalize(q.optString("text").toLowerCase(java.util.Locale.ROOT), java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "").replaceAll("[^a-z0-9]+", " ").trim();
+                if (ok && seen.add(key)) all.add(q);
             }
         }
         if (all.isEmpty() || active().isEmpty()) return;
