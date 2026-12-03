@@ -25,6 +25,14 @@ p{margin:0}
 .big-av{width:110px;height:110px;font-size:52px}
 input[type=text]{width:100%;font:inherit;font-size:22px;font-weight:700;padding:14px 16px;border-radius:16px;border:3px solid transparent;background:#fff;color:var(--ink);outline:none}
 input[type=text]:focus{border-color:var(--gold)}
+.avs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}
+.avs button{border:3px solid transparent;border-radius:16px;background:rgba(255,255,255,.1);padding:2px;cursor:pointer;aspect-ratio:1/1.05;overflow:hidden}
+.avs button[aria-pressed=true]{border-color:var(--gold);background:rgba(255,197,61,.25)}
+.avs svg{width:100%;height:100%;display:block}
+.avn{font-weight:800;color:var(--gold);min-height:1.4em}
+.avbig{width:170px;height:186px}.avbig svg{width:100%;height:100%}
+.av svg{width:118%;height:118%;margin-top:6%}
+.av{overflow:hidden}
 .colors{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 .colors button{width:48px;height:48px;border-radius:50%;border:4px solid transparent;cursor:pointer}
 .colors button[aria-pressed=true]{border-color:#fff;transform:scale(1.12)}
@@ -69,12 +77,13 @@ html.offline body::before{content:"Reconnexion…";position:fixed;top:0;left:0;r
 <main id="app"></main>
 <div class="hostbar" id="hostbar" hidden></div>
 <script src="/shared/net.js"></script>
+<script src="/shared/avatars.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const app = $('app');
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } } };
-let myId = store.get('quiz_id'), myName = store.get('quiz_name') || '', myColor = store.get('quiz_color') || '';
+let myId = store.get('quiz_id'), myName = store.get('quiz_name') || '', myColor = store.get('quiz_color') || '', myAvatar = store.get('quiz_avatar') || '';
 let COLORS = ['#e8384f', '#2f7bff', '#ffb703', '#21b866', '#a855f7', '#ff7a3d', '#14b8c4', '#ec4899'];
 let S = null, ME = null, view = '', joined = false, lastKey = '', timerT = null;
 const RULES = {
@@ -87,9 +96,10 @@ const RULES = {
 const net = Net(m => {
   if (m.t === 'joined') { myId = m.id; store.set('quiz_id', m.id); COLORS = m.colors || COLORS; joined = true; }
   if (m.t === 'state') { S = m.s; ME = m.me; render(); }
-}, n => { if (myId && myName) n.send({ t: 'join', id: myId, name: myName, color: myColor }); else render(); });
+}, n => { if (myId && myName) n.send({ t: 'join', id: myId, name: myName, color: myColor, avatar: myAvatar }); else render(); });
 
-const av = (p, cls = '') => `<div class="av ${cls}" style="background:${esc(p.color)}">${esc((p.name || '?')[0].toUpperCase())}</div>`;
+const av = (p, cls = '', e = 'neutre') => `<div class="av ${cls}" style="background:${esc(p.color)}">${p.avatar ? AVATAR_SVG(p.avatar, e) : esc((p.name || '?')[0].toUpperCase())}</div>`;
+const bigAv = (p, e) => p.avatar ? `<div class="avbig">${AVATAR_SVG(p.avatar, e)}</div>` : '';
 const meP = () => S && S.players.find(p => p.id === myId);
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) { } };
 
@@ -116,7 +126,7 @@ function render() {
   if (ph === 'steal') return renderSteal(me);
   if (ph === 'stolen') { const nm = id => S.players.find(p => p.id === id)?.name || '?'; return center(`<h1>Vols</h1>${Object.entries(S.steals || {}).map(([a, b]) => `<p><b>${esc(nm(a))}</b> vole <b>${esc(nm(b))}</b></p>`).join('') || '<p>Personne n’a volé.</p>'}`); }
   if (ph === 'scores') { const r = rankOf(me); return center(`<p class="muted">Fin de la manche</p><div class="rank">${r}<sup style="font-size:30px">${r === 1 ? 'er' : 'e'}</sup></div><h2>${me.score} points</h2><p class="muted">sur ${S.players.length} joueurs</p>`); }
-  if (ph === 'podium') { const r = rankOf(me); buzz(r === 1 ? [100, 60, 100, 60, 300] : 80); return center(`<h1>${r === 1 ? 'Victoire !' : 'Partie terminée'}</h1><div class="rank">${r}<sup style="font-size:30px">${r === 1 ? 'er' : 'e'}</sup></div><h2>${me.score} points · ${me.correct} bonne${me.correct > 1 ? 's' : ''} réponse${me.correct > 1 ? 's' : ''}</h2>${ME.isHost ? '<button class="btn" id="again">Nouvelle partie</button>' : '<p class="muted">L’animateur peut relancer une partie.</p>'}`, () => { const b = $('again'); if (b) b.onclick = () => net.send({ t: 'lobby' }); }); }
+  if (ph === 'podium') { const r = rankOf(me); buzz(r === 1 ? [100, 60, 100, 60, 300] : 80); return center(`${bigAv(me, r === 1 ? 'joie' : r <= 3 ? 'neutre' : 'triste')}<h1>${r === 1 ? 'Victoire !' : 'Partie terminée'}</h1><div class="rank">${r}<sup style="font-size:30px">${r === 1 ? 'er' : 'e'}</sup></div><h2>${me.score} points · ${me.correct} bonne${me.correct > 1 ? 's' : ''} réponse${me.correct > 1 ? 's' : ''}</h2>${ME.isHost ? '<button class="btn" id="again">Nouvelle partie</button>' : '<p class="muted">L’animateur peut relancer une partie.</p>'}`, () => { const b = $('again'); if (b) b.onclick = () => net.send({ t: 'lobby' }); }); }
 }
 function rankOf(me) { return S.players.filter(p => p.score > me.score).length + 1; }
 function center(html, after) { app.innerHTML = `<div class="center">${html}</div>`; after && after(); }
@@ -126,19 +136,24 @@ function renderJoin() {
   if (view === 'join') return; view = 'join';
   if (!myColor) myColor = COLORS[Math.random() * COLORS.length | 0];
   app.innerHTML = `<div class="center" style="justify-content:flex-start;padding-top:6vh">
-   <h1 style="font-size:40px">Le Grand Quiz</h1><p class="muted">Choisis ton nom et ta couleur</p>
+   <h1 style="font-size:40px">Le Grand Quiz</h1><p class="muted">Choisis ton nom, ton personnage et ta couleur</p>
    <form id="jf" style="width:100%;display:flex;flex-direction:column;gap:18px">
     <input type="text" id="nm" maxlength="14" placeholder="Ton prénom" autocomplete="off" value="${esc(myName)}" aria-label="Ton prénom">
+    <div class="avn" id="avn"></div><div class="avs" id="avs"></div>
     <div class="colors" id="cols"></div>
     <button class="btn" type="submit">Rejoindre la partie</button>
    </form></div>`;
   const cols = $('cols');
   const drawCols = () => cols.innerHTML = COLORS.map(c => `<button type="button" aria-label="Couleur" aria-pressed="${c === myColor}" style="background:${c}" data-c="${c}"></button>`).join('');
   drawCols(); cols.onclick = e => { const b = e.target.closest('button'); if (b) { myColor = b.dataset.c; drawCols(); } };
+  if (!myAvatar) myAvatar = AVATAR_LIST[Math.random() * AVATAR_LIST.length | 0];
+  const taken = new Set((S ? S.players : []).filter(p => p.id !== myId).map(p => p.avatar));
+  const drawAvs = () => { $('avs').innerHTML = AVATAR_LIST.map(a => `<button type="button" data-a="${a}" aria-label="${esc(AVATAR_NAME(a))}" aria-pressed="${a === myAvatar}" style="${taken.has(a) ? 'opacity:.35' : ''}">${AVATAR_SVG(a, a === myAvatar ? 'joie' : 'neutre')}</button>`).join(''); $('avn').textContent = AVATAR_NAME(myAvatar); };
+  drawAvs(); $('avs').onclick = e => { const b = e.target.closest('button'); if (b) { myAvatar = b.dataset.a; buzz(15); drawAvs(); } };
   $('jf').onsubmit = e => {
     e.preventDefault(); const n = $('nm').value.trim(); if (!n) return $('nm').focus();
-    myName = n; store.set('quiz_name', n); store.set('quiz_color', myColor); view = '';
-    net.send({ t: 'join', id: myId, name: n, color: myColor });
+    myName = n; store.set('quiz_name', n); store.set('quiz_color', myColor); store.set('quiz_avatar', myAvatar); view = '';
+    net.send({ t: 'join', id: myId, name: n, color: myColor, avatar: myAvatar });
   };
 }
 let draft = null;
@@ -147,7 +162,7 @@ function renderLobby(me) {
   const st = S.settings;
   if (!ME.isHost) {
     draft = null;
-    return center(`${av(me, 'big-av')}<h1>C’est bon, ${esc(me.name)} !</h1><p>Tu es dans la partie. Regarde la TV : l’animateur va bientôt lancer le jeu.</p><p class="muted">${S.players.length} joueur${S.players.length > 1 ? 's' : ''} connecté${S.players.length > 1 ? 's' : ''}</p><button class="btn ghost" id="lv" style="max-width:260px">Changer de nom</button>`, () => $('lv').onclick = () => { net.send({ t: 'leave' }); myId = null; store.set('quiz_id', ''); joined = false; view = ''; renderJoin(); });
+    return center(`${bigAv(me, 'joie') || av(me, 'big-av')}<h1>C’est bon, ${esc(me.name)} !</h1><p>Tu es dans la partie. Regarde la TV : l’animateur va bientôt lancer le jeu.</p><p class="muted">${S.players.length} joueur${S.players.length > 1 ? 's' : ''} connecté${S.players.length > 1 ? 's' : ''}</p><button class="btn ghost" id="lv" style="max-width:260px">Changer de nom</button>`, () => $('lv').onclick = () => { net.send({ t: 'leave' }); myId = null; store.set('quiz_id', ''); joined = false; view = ''; renderJoin(); });
   }
   if (!draft) draft = { packs: st.packs.slice(), rounds: st.rounds.slice(), perRound: st.perRound, themeChoice: st.themeChoice !== false };
   if (app.querySelector('#hostset')) { app.querySelector('#np').textContent = `${S.players.length} joueur${S.players.length > 1 ? 's' : ''} connecté${S.players.length > 1 ? 's' : ''}`; return; }
@@ -209,7 +224,7 @@ function renderReveal(me) {
   const d = r.delta ? `<div class="delta ${r.delta > 0 ? 'ok' : 'ko'}">${r.delta > 0 ? '+' : ''}${r.delta} points</div>` : '';
   const elim = S.round.type === 'elimination' && !r.ok ? '<p>Tu es éliminé de cette manche.</p>' : '';
   const steal = S.round.type === 'voleur' && r.ok ? '<p>Prépare-toi à voler quelqu’un…</p>' : '';
-  center(`<div class="result ${r.ok ? 'ok' : 'ko'}">${r.ok ? 'Bonne réponse !' : r.answered ? 'Raté !' : 'Trop tard !'}</div>${d}<p class="muted">La bonne réponse : <b>${'ABCD'[S.q.correct]} — ${esc(good)}</b></p>${r.ok && r.ms != null ? `<p class="muted">Répondu en ${(r.ms / 1000).toFixed(1)} s</p>` : ''}${elim}${steal}`);
+  center(`${bigAv(me, r.ok ? 'joie' : r.answered ? 'triste' : 'surpris')}<div class="result ${r.ok ? 'ok' : 'ko'}">${r.ok ? 'Bonne réponse !' : r.answered ? 'Raté !' : 'Trop tard !'}</div>${d}<p class="muted">La bonne réponse : <b>${'ABCD'[S.q.correct]} — ${esc(good)}</b></p>${r.ok && r.ms != null ? `<p class="muted">Répondu en ${(r.ms / 1000).toFixed(1)} s</p>` : ''}${elim}${steal}`);
 }
 function renderSteal(me) {
   const r = S.results.res[me.id];

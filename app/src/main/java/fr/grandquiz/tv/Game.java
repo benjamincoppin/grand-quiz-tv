@@ -20,6 +20,7 @@ import java.util.concurrent.TimeUnit;
 public class Game {
     interface Sender { void send(Object client, String msg); }
 
+    static final List<String> AVATARS = Arrays.asList("momie", "pinup", "catcheur", "savant", "vampire", "pirate", "astronaute", "robot", "sorciere", "viking", "clown", "chef", "cowboy", "alien", "rockeur", "mamie", "chevalier");
     static final String[] COLORS = {"#e8384f", "#2f7bff", "#ffb703", "#21b866", "#a855f7", "#ff7a3d", "#14b8c4", "#ec4899"};
     static final Map<String, String[]> ROUNDS = new LinkedHashMap<>();
     static {
@@ -33,7 +34,7 @@ public class Game {
     static final Random R = new Random();
 
     static class Player {
-        String id, name, color; long joined; int score, fp, streak, best, correctCount, bet; boolean connected, eliminated, spectator; Object ws;
+        String id, name, color, avatar; long joined; int score, fp, streak, best, correctCount, bet; boolean connected, eliminated, spectator; Object ws;
     }
     static class Ans { int choice; long ms; Ans(int c, long m) { choice = c; ms = m; } }
     static class Res { boolean ok, answered; int choice, delta; Long ms; }
@@ -87,7 +88,7 @@ public class Game {
         if (rounds.isEmpty()) rounds.add("classique");
         for (Player p : active()) { p.score = 0; p.fp = 0; p.streak = 0; p.best = 0; p.correctCount = 0; }
         ri = -1; phase = "intro"; eventLine = "a9";
-        after(Math.max(12000, 3000 + active().size() * 1500L), this::nextRound); sync();
+        after(Math.max(14000, 7500 + active().size() * 1300L), this::nextRound); sync();
     }
     void nextRound() {
         ri++; qi = -1;
@@ -233,7 +234,7 @@ public class Game {
         JSONArray pl = new JSONArray(); List<Player> act = active(); act.sort((a, b) -> Long.compare(a.joined, b.joined));
         for (Player p : act) {
             JSONObject o = new JSONObject();
-            o.put("id", p.id); o.put("name", p.name); o.put("color", p.color); o.put("score", p.score); o.put("fp", p.fp); o.put("connected", p.connected);
+            o.put("id", p.id); o.put("name", p.name); o.put("color", p.color); o.put("avatar", p.avatar); o.put("score", p.score); o.put("fp", p.fp); o.put("connected", p.connected);
             o.put("eliminated", p.eliminated); o.put("answered", hasQ && ans.containsKey(p.id)); o.put("bet", phase.equals("bet") ? JSONObject.NULL : (Object) p.bet);
             o.put("streak", p.streak); o.put("best", p.best); o.put("correct", p.correctCount); pl.put(o);
         }
@@ -317,6 +318,8 @@ public class Game {
                     players.put(me.id, me); eventLine = "a5";
                 }
                 me.name = name; String c = m.optString("color", ""); if (Arrays.asList(COLORS).contains(c)) me.color = c;
+                String av = m.optString("avatar", ""); if (AVATARS.contains(av)) me.avatar = av;
+                if (me.avatar == null) { List<String> usedA = new ArrayList<>(); for (Player p : active()) usedA.add(p.avatar); me.avatar = pick(AVATARS); for (String x : AVATARS) if (!usedA.contains(x)) { me.avatar = x; break; } }
                 if (me.ws != null && me.ws != ws) byWs.remove(me.ws);
                 me.ws = ws; me.connected = true; byWs.put(ws, me);
                 try { sender.send(ws, new JSONObject().put("t", "joined").put("id", me.id).put("colors", new JSONArray(Arrays.asList(COLORS))).toString()); } catch (Exception ignored) { }
@@ -334,6 +337,7 @@ public class Game {
                 case "steal": onSteal(me, m.optString("victim")); break;
                 case "theme": if (phase.equals("theme") && me.id.equals(chooser)) chooseTheme(m.optString("theme")); break;
                 case "color": { String c = m.optString("color"); if (Arrays.asList(COLORS).contains(c)) { me.color = c; sync(); } break; }
+                case "avatar": { String a = m.optString("avatar"); if (AVATARS.contains(a)) { me.avatar = a; sync(); } break; }
                 case "leave": players.remove(me.id); byWs.remove(ws); sync(); return;
             }
             if (me.id.equals(hostId())) {
