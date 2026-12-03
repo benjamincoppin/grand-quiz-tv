@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le Grand Quiz — TV</title>
+<style>
+[hidden]{display:none!important}
+@font-face{font-family:Show;src:local("Baloo 2"),local("Arial Rounded MT Bold"),local("Arial Black")}
+:root{--gold:#ffc53d;--ink:#16123a;--c0:#e8384f;--c1:#2f7bff;--c2:#ffb703;--c3:#21b866}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#05031a;overflow:hidden;font-family:"Baloo 2","Nunito","Trebuchet MS",system-ui,sans-serif;color:#fff}
+#fit{position:fixed;inset:0;display:grid;place-items:center}
+#stage{width:1920px;height:1080px;position:relative;overflow:hidden;transform-origin:center;
+ background:radial-gradient(ellipse 80% 70% at 50% -10%,#4a39c9 0,#1c1268 45%,#090530 100%)}
+.spot{position:absolute;top:-30%;width:36%;height:150%;background:linear-gradient(180deg,rgba(255,215,120,.32),rgba(255,215,120,0) 70%);filter:blur(10px);pointer-events:none;animation:sway 9s ease-in-out infinite}
+.spot.l{left:2%;transform-origin:50% 0;rotate:18deg}.spot.r{right:2%;transform-origin:50% 0;rotate:-18deg;animation-delay:-4.5s}
+@keyframes sway{50%{translate:60px 0}}
+.floor{position:absolute;left:0;right:0;bottom:0;height:230px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.45));}
+/* présentateur */
+#host{position:absolute;left:40px;bottom:120px;width:470px;height:760px;display:flex;align-items:flex-end;justify-content:center;z-index:3}
+#host .glow{position:absolute;bottom:-18px;left:40px;right:40px;height:60px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,200,80,.6),rgba(255,200,80,0))}
+#body{position:relative;height:640px;width:auto;filter:drop-shadow(0 18px 26px rgba(0,0,0,.5));transform-origin:50% 100%;animation:breathe 3.4s ease-in-out infinite}
+#body.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1),breathe 3.4s ease-in-out .45s infinite}
+@keyframes breathe{50%{transform:scaleY(1.012) translateY(-3px)}}
+@keyframes pop{0%{transform:scale(.88)}100%{transform:scale(1)}}
+#bubble{position:absolute;left:40px;top:40px;width:470px;background:#fff;color:var(--ink);border-radius:30px;padding:22px 30px;font-size:32px;font-weight:800;line-height:1.15;box-shadow:0 14px 30px rgba(0,0,0,.4);opacity:0;transform:translateY(12px) scale(.96);transition:.25s;z-index:5}
+#bubble::after{content:"";position:absolute;left:210px;bottom:-22px;border:22px solid transparent;border-top-color:#fff;border-bottom:0}
+#bubble.on{opacity:1;transform:none}
+/* zone principale */
+#main{position:absolute;left:560px;right:60px;top:60px;bottom:170px;display:flex;flex-direction:column;z-index:2}
+.view{display:none;flex:1;flex-direction:column;gap:26px;min-height:0}
+.view.on{display:flex;animation:fadein .4s}
+@keyframes fadein{from{opacity:0;transform:translateY(16px)}}
+.title{font-size:120px;font-weight:800;line-height:.95;color:var(--gold);text-shadow:0 8px 0 #8a5a00,0 14px 30px rgba(0,0,0,.5);letter-spacing:1px}
+.sub{font-size:40px;opacity:.85}
+/* lobby */
+.lobby{display:grid;grid-template-columns:420px 1fr;gap:50px;align-items:start}
+.qr{background:#fff;border-radius:28px;padding:22px;box-shadow:0 10px 0 #a99ff0}
+.qr img{width:100%;display:block}
+.qr b{display:block;color:var(--ink);text-align:center;font-size:30px;margin-top:8px;word-break:break-all}
+.plist{display:flex;flex-wrap:wrap;gap:16px;align-content:flex-start}
+.pchip{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.1);border-radius:999px;padding:10px 26px 10px 10px;font-size:36px;font-weight:800;animation:pop .4s}
+.av{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:32px;font-weight:800;color:#fff;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25);flex:none}
+.pchip.off{opacity:.4}
+.hint{font-size:34px;opacity:.8;margin-top:auto}
+.unlock{position:absolute;inset:0;background:rgba(5,3,26,.85);z-index:20;display:grid;place-items:center;text-align:center;font-size:54px;font-weight:800}
+.unlock small{display:block;font-size:32px;opacity:.75;font-weight:600;margin-top:16px}
+/* question */
+.qhead{display:flex;justify-content:space-between;align-items:center;font-size:34px;opacity:.9}
+.tag{background:rgba(255,255,255,.14);border-radius:999px;padding:6px 22px}
+.qcard{background:linear-gradient(180deg,#fff,#e8e4ff);color:var(--ink);border-radius:34px;padding:34px 44px;font-size:60px;font-weight:800;line-height:1.08;box-shadow:0 12px 0 #a99ff0;min-height:150px;display:flex;align-items:center;gap:30px}
+.qcard img{max-height:300px;max-width:420px;border-radius:18px;flex:none}
+.timer{height:24px;border-radius:12px;background:rgba(255,255,255,.15);overflow:hidden}
+.timer i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#ff7a3d);transform-origin:left}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.ans{position:relative;border-radius:26px;padding:22px 28px;min-height:120px;font-size:46px;font-weight:800;display:flex;align-items:center;gap:22px;box-shadow:0 10px 0 rgba(0,0,0,.3);transition:opacity .4s,filter .4s,transform .3s}
+.ans .l{width:74px;height:74px;border-radius:50%;background:rgba(255,255,255,.28);display:grid;place-items:center;flex:none}
+.ans.k0{background:var(--c0)}.ans.k1{background:var(--c1)}.ans.k2{background:var(--c2);color:#2a1d00}.ans.k3{background:var(--c3)}
+.ans.dim{opacity:.28;filter:grayscale(.7)}.ans.good{transform:scale(1.04);outline:8px solid #fff;outline-offset:4px}
+.ans .who{position:absolute;right:18px;bottom:-18px;display:flex;gap:6px}
+.ans .who span{width:44px;height:44px;border-radius:50%;border:4px solid #fff;font-size:22px;display:grid;place-items:center;color:#fff}
+.hidden{visibility:hidden}
+/* manche */
+.round{align-items:center;justify-content:center;text-align:center}
+.round .num{font-size:44px;letter-spacing:6px;opacity:.8}
+.round .title{font-size:150px}
+.round .rule{font-size:44px;max-width:1100px;opacity:.9}
+/* scores */
+.board{display:flex;flex-direction:column;gap:14px}
+.row{display:grid;grid-template-columns:70px 70px 1fr 200px;align-items:center;gap:18px;font-size:42px;font-weight:800;background:rgba(255,255,255,.08);border-radius:22px;padding:10px 20px;transition:transform .6s}
+.row .bar{height:34px;border-radius:17px;background:currentColor;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.row .pts{text-align:right;font-variant-numeric:tabular-nums}
+.rk{opacity:.7}
+/* podium */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:30px;flex:1}
+.step{width:300px;text-align:center;font-size:44px;font-weight:800}
+.step .blk{border-radius:22px 22px 0 0;display:grid;place-items:start center;padding-top:20px;font-size:90px;color:rgba(255,255,255,.9);box-shadow:inset 0 -12px 0 rgba(0,0,0,.2)}
+.step .av{width:120px;height:120px;font-size:60px;margin:0 auto 12px}
+.confetti{position:absolute;inset:0;pointer-events:none;z-index:10;overflow:hidden}
+.confetti i{position:absolute;top:-30px;width:16px;height:26px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(1200px) rotate(720deg)}}
+/* barre des joueurs */
+#bar{position:absolute;left:40px;right:40px;bottom:26px;height:118px;display:flex;gap:16px;justify-content:center;z-index:4}
+.pl{min-width:190px;background:rgba(10,6,40,.75);border:3px solid rgba(255,255,255,.15);border-radius:24px;padding:10px 18px;display:flex;align-items:center;gap:14px;position:relative;transition:.3s}
+.pl .n{font-size:30px;font-weight:800;line-height:1;max-width:190px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pl .s{font-size:30px;opacity:.85;font-variant-numeric:tabular-nums}
+.pl.done{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,197,61,.35)}
+.pl.out{opacity:.35;filter:grayscale(1)}
+.pl.off .av{opacity:.4}
+.pl .d{position:absolute;top:-48px;left:50%;translate:-50% 0;font-size:40px;font-weight:800;padding:2px 16px;border-radius:14px;animation:up .6s}
+.pl .d.p{background:#21b866}.pl .d.m{background:#e8384f}
+@keyframes up{from{opacity:0;transform:translateY(20px)}}
+.big{font-size:70px;font-weight:800;text-align:center}
+.parade{display:flex;flex-wrap:wrap;gap:34px 40px;justify-content:center;align-content:center;flex:1}
+.parade .p{display:flex;flex-direction:column;align-items:center;gap:12px;font-size:40px;font-weight:800;opacity:0;animation:bounceIn .7s cubic-bezier(.3,1.6,.5,1) forwards}
+.parade .av{width:150px;height:150px;font-size:76px;box-shadow:inset 0 -10px 0 rgba(0,0,0,.25),0 12px 30px rgba(0,0,0,.4)}
+@keyframes bounceIn{0%{opacity:0;transform:scale(.3) translateY(80px)}100%{opacity:1;transform:none}}
+.themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;margin-top:20px}
+.th{background:linear-gradient(180deg,#fff,#e8e4ff);color:var(--ink);border-radius:30px;min-height:230px;display:grid;place-items:center;text-align:center;padding:24px;font-size:54px;font-weight:800;line-height:1.05;box-shadow:0 12px 0 #a99ff0;transition:transform .4s,opacity .4s;animation:bounceIn .6s cubic-bezier(.3,1.6,.5,1) backwards}
+.th:nth-child(2){animation-delay:.15s}.th:nth-child(3){animation-delay:.3s}
+.th.win,.th.lose{animation:none}
+.th.win{transform:scale(1.12);background:linear-gradient(180deg,#ffe08a,#ffc53d);box-shadow:0 12px 0 #a0700a}
+.th.lose{opacity:.2;transform:scale(.9)}
+.chooser{display:flex;align-items:center;gap:20px;font-size:48px;font-weight:800}
+.chooser .av{width:90px;height:90px;font-size:46px}
+.stats{display:flex;gap:30px;justify-content:center;font-size:32px}
+.stats div{background:rgba(255,255,255,.1);border-radius:20px;padding:12px 26px}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:30px;text-align:center}
+#hostbadge{position:absolute;right:40px;top:24px;font-size:26px;opacity:.6;z-index:6}
+html.offline #stage::after{content:"Connexion au serveur…";position:absolute;inset:auto 0 0 0;background:#e8384f;text-align:center;font-size:30px;padding:8px;z-index:30}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage">
+ <div class="spot l"></div><div class="spot r"></div><div class="floor"></div>
+ <div id="host"><div class="glow"></div><img id="body" src="/sprites/corps/c_presente.png" alt=""></div>
+ <div id="bubble"></div>
+ <div id="hostbadge"></div>
+ <div id="main">
+  <section class="view" id="v-lobby">
+   <div class="title">Le Grand Quiz</div>
+   <div class="lobby">
+    <div class="qr"><img id="qr" alt="QR code"><b id="url"></b></div>
+    <div style="display:flex;flex-direction:column;gap:24px;min-height:560px">
+     <div class="sub">Scanne le code avec ton téléphone pour jouer</div>
+     <div class="plist" id="lobbyPlayers"></div>
+     <div class="hint" id="lobbyHint"></div>
+    </div>
+   </div>
+  </section>
+  <section class="view round" id="v-round">
+   <div class="num" id="rNum"></div><div class="title" id="rName"></div><div class="rule" id="rRule"></div>
+  </section>
+  <section class="view" id="v-intro">
+   <div class="title" style="font-size:96px;text-align:center">Les joueurs de ce soir</div>
+   <div class="parade" id="parade"></div>
+  </section>
+  <section class="view" id="v-theme">
+   <div class="title" style="font-size:90px" id="thTitle">Choix du thème</div>
+   <div class="chooser" id="chooser"></div>
+   <div class="themes" id="themes"></div>
+  </section>
+  <section class="view" id="v-bet">
+   <div class="mid"><div class="title" style="font-size:100px">Faites vos mises</div>
+    <div class="sub" id="betTheme"></div><div class="big" id="betTime"></div></div>
+  </section>
+  <section class="view" id="v-q">
+   <div class="qhead"><span class="tag" id="qRound"></span><span class="tag" id="qTheme"></span></div>
+   <div class="qcard"><img id="qImg" alt="" hidden><span id="qText"></span></div>
+   <div class="timer"><i id="tbar"></i></div>
+   <div class="answers" id="answers"></div>
+   <div class="sub" id="qInfo" style="text-align:center"></div>
+  </section>
+  <section class="view" id="v-scores">
+   <div class="title" style="font-size:90px" id="scTitle">Les scores</div>
+   <div class="board" id="board"></div>
+  </section>
+  <section class="view" id="v-podium">
+   <div class="title" style="font-size:100px;text-align:center">Le podium</div>
+   <div class="podium" id="podium"></div>
+   <div class="sub" style="text-align:center" id="podHint"></div>
+  </section>
+ </div>
+ <div id="bar"></div>
+ <div class="confetti" id="confetti"></div>
+ <div class="unlock" id="unlock">Appuie sur OK pour activer le son<small>(ou clique n'importe où)</small></div>
+</div></div>
+<script src="/shared/net.js"></script>
+<script src="/shared/lines.js"></script>
+<script>
+{
+// ---------- mise à l'échelle 1920×1080 ----------
+const stage = document.getElementById('stage');
+function fit() { const s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `scale(${s})`; }
+addEventListener('resize', fit); fit();
+const $ = id => document.getElementById(id);
+const SP = n => '/sprites/' + n + '.png';
+
+// ---------- son ----------
+let AC = null, analyser = null, unlocked = false;
+function unlock() {
+  if (unlocked) return; unlocked = true; $('unlock').remove();
+  try { AC = new (window.AudioContext || window.webkitAudioContext)(); analyser = AC.createAnalyser(); analyser.fftSize = 512; analyser.connect(AC.destination); } catch (e) { }
+  const pending = bedName; bedName = null; if (pending) music(pending);
+  if (S && S.phase === 'lobby') sayLine(pick(['a1', 'a3']));
+}
+addEventListener('click', unlock); addEventListener('keydown', e => {
+  unlock();
+  if ((e.key === 'Enter' || e.key === ' ') && S && S.phase === 'lobby' && S.players.length) net.send({ t: 'start' });
+});
+function tone(freq, dur, type = 'sine', vol = .18, when = 0, slide = 0) {
+  if (!AC) return; const t = AC.currentTime + when; const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + .05);
+}
+const SFX = {
+  good() { [660, 880, 1320].forEach((f, i) => tone(f, .25, 'triangle', .2, i * .09)); },
+  bad() { tone(180, .5, 'sawtooth', .12, 0, 90); },
+  tick() { tone(1000, .05, 'square', .06); },
+  jingle() { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => tone(f, .22, 'triangle', .16, i * .12)); },
+  join() { tone(880, .12, 'sine', .15); tone(1320, .18, 'sine', .15, .1); },
+  roll() { if (!AC) return; for (let i = 0; i < 40; i++) tone(120 + Math.random() * 40, .05, 'triangle', .1, i * .05); [523, 659, 784, 1046].forEach((f, i) => tone(f, .5, 'triangle', .2, 2.1 + i * .02)); },
+  whoosh() { tone(300, .4, 'sine', .1, 0, 1200); },
+};
+// ---------- musique (fichiers dans /musique) ----------
+const TRACKS = {
+  menu: { loop: true, vol: .45 }, avatars: { vol: .7 }, jingle_scene: { vol: .85, sfx: true }, debut_manche: { vol: .6 },
+  choix_theme: { loop: true, vol: .5 }, jingle_theme: { vol: .85, sfx: true }, partie: { loop: true, vol: .22 },
+  chrono: { vol: .55 }, fond_boucle: { loop: true, vol: .3 }, fin_manche: { vol: .6 }, credits: { loop: true, vol: .55 },
+};
+const AUD = {}; let bedName = null, ducked = false;
+function track(n) { if (!AUD[n]) { const a = new Audio('/musique/' + n + '.mp3'); a.loop = !!TRACKS[n].loop; a.preload = 'auto'; a.volume = 0; a._target = 0; AUD[n] = a; } return AUD[n]; }
+Object.keys(TRACKS).forEach(track);
+function music(n, opt = {}) {
+  if (!unlocked) { bedName = n; return; }
+  if (bedName === n && !opt.restart && !AUD[n].paused) return;
+  if (bedName && bedName !== n) fadeOut(bedName);
+  bedName = n; const a = track(n);
+  if (opt.restart || !TRACKS[n].loop) a.currentTime = opt.at || 0;
+  a._target = TRACKS[n].vol; const p = a.play(); if (p) p.catch(() => { });
+}
+function fadeOut(n) { const a = AUD[n]; if (a) a._target = 0; if (bedName === n) bedName = null; }
+function stopMusic() { if (bedName) fadeOut(bedName); }
+function jingle(n) { if (!unlocked) return; const a = track(n); a.currentTime = 0; a.volume = TRACKS[n].vol; a._target = TRACKS[n].vol; const p = a.play(); if (p) p.catch(() => { }); }
+setInterval(() => {
+  for (const [n, a] of Object.entries(AUD)) {
+    if (TRACKS[n].sfx) continue;
+    const t = a._target * (ducked && n === bedName ? .35 : 1);
+    const v = a.volume + Math.sign(t - a.volume) * Math.min(Math.abs(t - a.volume), .06);
+    a.volume = Math.max(0, Math.min(1, v));
+    if (a._target === 0 && a.volume === 0 && !a.paused) a.pause();
+  }
+}, 50);
+// ---------- présentateur ----------
+const body = $('body'), bubble = $('bubble');
+let pose = 'c_presente', talking = null, curAudio = null, speakToken = 0;
+const TALK = [1, 2, 3, 4, 5, 6, 7, 8].map(n => SP('corps/c_parle_' + n));
+TALK.forEach(s => { const i = new Image(); i.src = s; });
+function setPose(p) { pose = p; if (!talking) { body.src = SP('corps/' + p); body.classList.remove('pop'); void body.offsetWidth; body.classList.add('pop'); } }
+function startTalk(el) {
+  stopTalk(); ducked = true; let k = 0; const buf = analyser ? new Uint8Array(analyser.fftSize) : null;
+  talking = setInterval(() => {
+    let open = true;
+    if (buf && el && el._src) { analyser.getByteTimeDomainData(buf); let m = 0; for (const v of buf) m = Math.max(m, Math.abs(v - 128)); open = m > 10; }
+    body.src = open ? TALK[1 + (k++ % 7)] : TALK[0];
+  }, 110);
+}
+function stopTalk() { clearInterval(talking); talking = null; ducked = false; body.src = SP('corps/' + pose); }
+function say(text) { bubble.textContent = text; bubble.classList.add('on'); }
+function hush() { bubble.classList.remove('on'); }
+function stopAudio() { speakToken++; try { curAudio && curAudio.pause(); } catch (e) { } curAudio = null; try { speechSynthesis.cancel(); } catch (e) { } try { window.AndroidTV && AndroidTV.stopSpeak(); } catch (e) { } stopTalk(); }
+// joue un fichier ; renvoie une promesse résolue à la fin (ou en cas d'erreur)
+function playFile(src, text) {
+  stopAudio(); const tok = speakToken;
+  if (text) say(text);
+  return new Promise(done => {
+    const a = new Audio(src); curAudio = a;
+    const fin = () => { if (tok === speakToken) { stopTalk(); setTimeout(hush, 900); } done(); };
+    a.onended = fin; a.onerror = () => { if (tok === speakToken) stopTalk(); done('err'); };
+    try { if (AC) { const n = AC.createMediaElementSource(a); n.connect(analyser); a._src = n; } } catch (e) { }
+    startTalk(a);
+    const p = a.play(); if (p) p.catch(() => fin());
+  });
+}
+function speakTTS(text) {
+  stopAudio(); const tok = speakToken; say(text);
+  if (window.AndroidTV) return new Promise(done => {
+    let fin = false; const end = () => { if (fin) return; fin = true; if (tok === speakToken) { stopTalk(); setTimeout(hush, 900); } done(); };
+    window.__ttsDone = end; startTalk(null); AndroidTV.speak(text); setTimeout(end, 4000 + text.length * 90);
+  });
+  return new Promise(done => {
+    try {
+      const u = new SpeechSynthesisUtterance(text); u.lang = 'fr-FR'; u.rate = 1.03;
+      const v = speechSynthesis.getVoices().find(v => /^fr/i.test(v.lang)); if (v) u.voice = v;
+      u.onend = u.onerror = () => { if (tok === speakToken) { stopTalk(); setTimeout(hush, 900); } done(); };
+      startTalk(null); speechSynthesis.speak(u);
+      setTimeout(() => done(), 4000 + text.length * 90);
+    } catch (e) { done(); }
+  });
+}
+async function sayLine(code) {
+  const L = LINES[code]; if (!L) return;
+  const r = await playFile('/voix/' + code + '.mp3', L[0]);
+  if (r === 'err') return speakTTS(L[0]);
+}
+const pick = a => a[Math.random() * a.length | 0];
+if (/GrandQuizTV/.test(navigator.userAgent)) setTimeout(unlock, 400);
+window.__pauseAll = () => { Object.values(AUD).forEach(a => { a._wasPlaying = !a.paused; a.pause(); }); try { curAudio && curAudio.pause(); } catch (e) { } };
+window.__resumeAll = () => { Object.values(AUD).forEach(a => { if (a._wasPlaying) { const p = a.play(); if (p) p.catch(() => { }); } }); };
+
+// ---------- état ----------
+let S = null, prev = null, tickT = null, lastSeqRead = -1, lastEventKey = '';
+const net = Net(m => { if (m.t === 'state') render(m.s); }, n => n.send({ t: 'tv' }));
+fetch('/api/info').then(r => r.json()).then(i => { $('url').textContent = i.url.replace(/^http:\/\//, '').replace(/\/$/, ''); $('qr').src = '/api/qr.svg?' + Date.now(); });
+
+const RULES = {
+  classique: 'Plus vous répondez vite, plus vous marquez de points.',
+  mise: 'Misez vos points avant de voir la question. Gagné : la mise est doublée… perdu : elle s’envole !',
+  voleur: 'Une bonne réponse, et vous volez 200 points à l’adversaire de votre choix.',
+  elimination: 'Une erreur et vous êtes éliminé de la manche. Le dernier survivant gagne 500 points.',
+  finale: 'Le premier à 500 points dans cette manche l’emporte !',
+};
+const av = p => `<div class="av" style="background:${esc(p.color)}">${esc((p.name || '?')[0].toUpperCase())}</div>`;
+function show(id) { document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id)); }
+
+function render(s) {
+  prev = S; S = s;
+  const ph = s.phase, changed = !prev || prev.phase !== ph || prev.seq !== s.seq || (prev.round && s.round && prev.round.qi !== s.round.qi);
+  $('hostbadge').textContent = s.host ? 'Animateur de la partie : ' + (s.players.find(p => p.id === s.host)?.name || '') : '';
+  renderBar(s);
+  // événement vocal
+  const ek = JSON.stringify(s.event) + ph + s.seq + (s.round ? s.round.qi : '');
+  const newEvent = s.event && ek !== lastEventKey; lastEventKey = ek;
+
+  if (ph === 'lobby') {
+    show('v-lobby');
+    $('lobbyPlayers').innerHTML = s.players.map(p => `<div class="pchip ${p.connected ? '' : 'off'}">${av(p)}${esc(p.name)}${p.id === s.host ? ' ★' : ''}</div>`).join('');
+    $('lobbyHint').textContent = s.players.length ? 'Le joueur ★ lance la partie depuis son téléphone (ou appuie sur OK).' : 'En attente des joueurs…';
+    if (changed) { setPose('c_presente'); music('menu'); }
+    if (newEvent && s.event.line === 'a5' && unlocked) { SFX.join(); sayLine('a5'); }
+    if (changed && prev && prev.phase !== 'lobby') { setPose('c_salut'); sayLine(pick(['a2', 'a4', 'a6'])); }
+  }
+  if (ph === 'intro' && changed) {
+    show('v-intro'); setPose('c_grands_bras'); stopMusic(); jingle('jingle_scene'); setTimeout(() => music('avatars', { restart: true }), 1600);
+    $('parade').innerHTML = s.players.map((p, i) => `<div class="p" style="animation-delay:${1.8 + i * .7}s">${av(p)}<span>${esc(p.name)}</span></div>`).join('');
+    (async () => { await new Promise(r => setTimeout(r, 1800)); setPose('c_presente_main'); await sayLine('a9'); await new Promise(r => setTimeout(r, 600)); setPose('c_grands_bras'); await sayLine('a10'); })();
+  }
+  if (ph === 'round' && changed) {
+    show('v-round'); $('rNum').textContent = `MANCHE ${s.round.index + 1} SUR ${s.round.count}`; $('rName').textContent = s.round.name; $('rRule').textContent = RULES[s.round.type];
+    setPose('c_presente_main'); music('debut_manche', { restart: true }); setTimeout(() => sayLine(s.event?.line || 'm1'), 1200);
+  }
+  if (ph === 'theme' && changed) {
+    show('v-theme'); setPose('c_pose_cool'); music('choix_theme', { restart: true });
+    const c = s.players.find(p => p.id === s.chooser);
+    $('thTitle').textContent = 'Choix du thème';
+    $('chooser').innerHTML = c ? `${av(c)}<span>${esc(c.name)} choisit le thème de la manche…</span>` : '';
+    $('themes').innerHTML = (s.themeOptions || []).map(t => `<div class="th"></div>`).join('');
+    [...$('themes').children].forEach((el, i) => el.textContent = s.themeOptions[i]);
+  }
+  if (ph === 'themeChosen' && changed) {
+    show('v-theme'); stopMusic(); jingle('jingle_theme'); setPose('c_saut_joie');
+    const els = [...$('themes').children];
+    if (els.length) els.forEach(el => { el.classList.toggle('win', el.textContent === s.theme); el.classList.toggle('lose', el.textContent !== s.theme); });
+    else { $('themes').innerHTML = '<div class="th win" style="grid-column:2"></div>'; $('themes').firstChild.textContent = s.theme; }
+    $('thTitle').textContent = 'Thème : ' + s.theme; $('chooser').innerHTML = '';
+    setTimeout(() => { setPose('c_presente_main'); sayLine('m8'); }, 1800);
+  }
+  if (ph === 'bet') {
+    show('v-bet'); $('betTheme').textContent = s.betTheme ? 'Thème : ' + s.betTheme : 'Thème surprise !';
+    if (changed) { setPose('c_pose_cool'); music('fond_boucle'); sayLine('m3'); countdown(s.remaining, $('betTime')); }
+  }
+  if (['question', 'answer', 'reveal', 'steal', 'stolen'].includes(ph)) renderQuestion(s, changed, newEvent);
+  if (ph === 'scores' && changed) { renderScores(s, 'Fin de la manche'); setPose('c_pointe'); stopMusic(); jingle('jingle_scene'); setTimeout(() => music('fin_manche', { restart: true }), 900); setTimeout(() => sayLine(s.event?.line || 's1'), 1400); }
+  if (ph === 'podium' && changed) renderPodium(s);
+}
+
+function renderBar(s) {
+  const res = s.results?.res || {};
+  const showD = ['reveal', 'steal', 'stolen'].includes(s.phase);
+  $('bar').style.display = s.phase === 'lobby' ? 'none' : 'flex';
+  $('bar').innerHTML = s.players.map(p => {
+    const r = res[p.id]; const d = showD && r && r.delta ? `<div class="d ${r.delta > 0 ? 'p' : 'm'}">${r.delta > 0 ? '+' : ''}${r.delta}</div>` : '';
+    const sc = s.round?.type === 'finale' && s.phase !== 'scores' ? `${p.fp} / ${s.round.target}` : p.score;
+    return `<div class="pl ${p.answered && s.phase === 'answer' ? 'done' : ''} ${p.eliminated && s.round?.type === 'elimination' ? 'out' : ''} ${p.connected ? '' : 'off'}">${av(p)}<div><div class="n">${esc(p.name)}</div><div class="s">${esc(sc)}</div></div>${d}</div>`;
+  }).join('');
+}
+
+async function readQuestion(s) {
+  const q = s.q, seq = s.seq;
+  setPose('c_lit_fiche');
+  const last = s.round.qi === s.round.qn - 1 && s.round.type !== 'finale';
+  const intro = last ? 'q5' : q.difficulty >= 3 ? 'q3' : q.difficulty <= 1 && Math.random() < .3 ? 'q4' : s.round.qi === 0 ? 'q2' : Math.random() < .5 ? 'q1' : null;
+  if (intro) await sayLine(intro);
+  if (S.seq !== seq) return;
+  const txt = q.text + ' ' + q.answers.map((a, i) => 'ABCD'[i] + ' : ' + a).join('. ') + ' ?';
+  let r = q.tts ? await playFile('/media/' + q.tts, q.text) : 'err';
+  if (r === 'err') await speakTTS(txt);
+  hush();
+  if (S.seq === seq && S.phase === 'answer' && !S.counting) net.send({ t: 'readDone', seq });
+}
+let qAudio = null, lastSetup = -1, lastCount = -1;
+function renderQuestion(s, changed, newEvent) {
+  const q = s.q; if (!q) return;
+  show('v-q');
+  if (s.phase === 'answer' && lastSetup !== s.seq) {
+    lastSetup = s.seq;
+    $('qRound').textContent = `${s.round.name} · question ${s.round.qi + 1}${s.round.type === 'finale' ? '' : ' / ' + s.round.qn}`;
+    $('qTheme').textContent = q.theme || 'Culture générale'; $('qTheme').style.display = q.theme ? '' : 'none';
+    $('qText').textContent = q.text;
+    $('qImg').hidden = !q.image; if (q.image) $('qImg').src = '/media/' + q.image;
+    $('tbar').style.transition = 'none'; $('tbar').style.transform = 'scaleX(1)';
+    $('answers').innerHTML = q.answers.map((a, i) => `<div class="ans k${i}"><span class="l">${'ABCD'[i]}</span><span class="t"></span><div class="who"></div></div>`).join('');
+    [...$('answers').children].forEach((el, i) => el.querySelector('.t').textContent = q.answers[i]);
+    $('qInfo').textContent = '';
+    if (lastSeqRead !== s.seq) { lastSeqRead = s.seq; music('partie'); readQuestion(s); }
+  }
+  if (s.phase === 'answer' && s.counting && lastCount !== s.seq) {
+    lastCount = s.seq; setPose('c_bras_croises');
+    const ms = s.remaining || q.time * 1000;
+    const bar = $('tbar'); bar.style.transition = 'none'; bar.style.transform = `scaleX(${ms / (q.time * 1000)})`; void bar.offsetWidth;
+    bar.style.transition = `transform ${ms}ms linear`; bar.style.transform = 'scaleX(0)';
+    $('qInfo').textContent = 'À vos téléphones !';
+    clearInterval(tickT); const end = Date.now() + ms; let spoke5 = false, spokeMid = false;
+    tickT = setInterval(() => {
+      const left = end - Date.now();
+      if (!spoke5 && left <= 6000 && q.time >= 12 && Math.random() < .5) { spoke5 = true; sayLine(pick(['q9', 'q8'])); }
+      if (!spokeMid && left < ms * .55 && left > 7000 && Math.random() < .25) { spokeMid = true; setPose('c_pose_cool'); sayLine('q7'); }
+      if (left <= 0) clearInterval(tickT);
+    }, 1000);
+    if (q.audio) { stopMusic(); try { qAudio = new Audio('/media/' + q.audio); qAudio.play(); } catch (e) { } }
+    else {
+      const CH = 13.5; clearTimeout(window._chT);
+      if (ms / 1000 <= CH) music('chrono', { at: CH - ms / 1000 });
+      else window._chT = setTimeout(() => S.phase === 'answer' && music('chrono', { restart: true }), ms - CH * 1000);
+    }
+  }
+  if (s.phase === 'answer') {
+    const n = s.players.filter(p => !p.eliminated || s.round.type !== 'elimination').length, a = s.players.filter(p => p.answered).length;
+    $('qInfo').textContent = (s.counting ? '' : 'Vous pouvez déjà répondre ! · ') + `${a} / ${n} réponse${a > 1 ? 's' : ''}`;
+  }
+  if (s.phase === 'reveal' && changed) {
+    clearInterval(tickT); clearTimeout(window._chT); try { qAudio && qAudio.pause(); } catch (e) { } music('partie');
+    const bar = $('tbar'); const cur = getComputedStyle(bar).transform; bar.style.transition = 'none'; bar.style.transform = cur;
+    const els = [...$('answers').children];
+    els.forEach((el, i) => { el.classList.toggle('dim', i !== q.correct); el.classList.toggle('good', i === q.correct); });
+    s.players.forEach(p => { const r = s.results.res[p.id]; if (r && r.choice >= 0) els[r.choice].querySelector('.who').insertAdjacentHTML('beforeend', `<span style="background:${esc(p.color)}">${esc(p.name[0].toUpperCase())}</span>`); });
+    const nR = s.results.nRight;
+    if (nR) { SFX.good(); setPose('c_saut_joie'); } else { SFX.bad(); setPose(s.players.some(p => s.results.res[p.id]?.answered) ? 'c_bras_croises' : 'c_main_visiere'); }
+    const fast = s.players.find(p => p.id === s.results.fastest);
+    $('qInfo').textContent = nR ? `${nR} bonne${nR > 1 ? 's' : ''} réponse${nR > 1 ? 's' : ''}${fast ? ' · le plus rapide : ' + fast.name : ''}` : 'Personne n’a trouvé !';
+    setTimeout(() => sayLine(s.event?.line || 'b1'), 500);
+  }
+  if (s.phase === 'steal' && changed) { music('fond_boucle'); setPose('c_pose_cool'); $('qInfo').textContent = 'Les gagnants choisissent leur victime sur leur téléphone…'; sayLine('m5'); }
+  if (s.phase === 'stolen' && changed) {
+    const nm = id => s.players.find(p => p.id === id)?.name || '?';
+    $('qInfo').textContent = Object.entries(s.steals || {}).map(([a, b]) => `${nm(a)} vole ${nm(b)}`).join(' · ');
+    SFX.whoosh(); setPose('fou_rire'); sayLine(s.event?.line || 'i7');
+  }
+}
+function renderScores(s, title) {
+  show('v-scores'); $('scTitle').textContent = title;
+  const sorted = s.players.slice().sort((a, b) => b.score - a.score); const max = Math.max(1, ...sorted.map(p => p.score));
+  $('board').innerHTML = sorted.slice(0, 8).map((p, i) => `<div class="row" style="color:${esc(p.color)}"><span class="rk" style="color:#fff">${i + 1}</span>${av(p)}<div><div style="color:#fff;font-size:34px">${esc(p.name)}</div><div class="bar" style="width:0"></div></div><span class="pts" style="color:#fff">${p.score}</span></div>`).join('');
+  requestAnimationFrame(() => setTimeout(() => [...$('board').querySelectorAll('.bar')].forEach((b, i) => b.style.width = Math.max(2, 100 * Math.max(0, sorted[i].score) / max) + '%'), 50));
+}
+async function renderPodium(s) {
+  show('v-podium'); clearInterval(tickT);
+  const sorted = s.players.slice().sort((a, b) => b.score - a.score);
+  const order = [1, 0, 2].map(i => sorted[i]).filter(Boolean); const H = { 0: 420, 1: 300, 2: 220 };
+  $('podium').innerHTML = order.map(p => { const r = sorted.indexOf(p); return `<div class="step">${av(p)}<div>${esc(p.name)}</div><div style="font-size:34px;opacity:.85">${p.score} pts</div><div class="blk" style="height:${H[r]}px;background:${['#ffc53d', '#c9d1e0', '#d98b4a'][r]}">${r + 1}</div></div>`; }).join('');
+  $('podHint').textContent = '';
+  [...$('podium').children].forEach(el => el.style.visibility = 'hidden');
+  stopMusic(); jingle('jingle_scene'); setPose('c_lit_fiche'); await sayLine('v1'); SFX.roll(); await new Promise(r => setTimeout(r, 2300));
+  [...$('podium').children].forEach(el => el.style.visibility = 'visible');
+  confetti(); setPose('c_saut_joie2');
+  const w = sorted[0], second = sorted[1];
+  const line = second && w.score - second.score < 150 ? 'v7' : second && w.score > second.score * 2 ? 'v6' : 'v3';
+  await sayLine(line); setPose('c_presente'); await sayLine('v8');
+  music('credits', { restart: true });
+  const by = k => s.players.slice().sort((a, b) => b[k] - a[k])[0];
+  const bc = by('correct'), bs = by('best');
+  $('podHint').innerHTML = `<div class="stats"><div>Bonnes réponses : <b>${esc(bc.name)}</b> (${bc.correct})</div><div>Meilleure série : <b>${esc(bs.name)}</b> (${bs.best} d’affilée)</div></div>`;
+  await sayLine(pick(['v9', 'v11', 'v10']));
+}
+function confetti() {
+  const c = $('confetti'); c.innerHTML = '';
+  const cols = ['#e8384f', '#2f7bff', '#ffb703', '#21b866', '#ffffff', '#a855f7'];
+  for (let i = 0; i < 160; i++) { const e = document.createElement('i'); e.style.left = Math.random() * 100 + '%'; e.style.background = pick(cols); e.style.animationDuration = 2.5 + Math.random() * 3 + 's'; e.style.animationDelay = Math.random() * 1.5 + 's'; c.appendChild(e); }
+  setTimeout(() => c.innerHTML = '', 8000);
+}
+function countdown(ms, el) { const end = Date.now() + ms; clearInterval(tickT); tickT = setInterval(() => { const l = Math.max(0, Math.ceil((end - Date.now()) / 1000)); el.textContent = l; if (!l) clearInterval(tickT); }, 250); }
+}
+</script>
+</body>
+</html>

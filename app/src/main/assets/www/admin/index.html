@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le Grand Quiz — Éditeur</title>
+<style>
+[hidden]{display:none!important}
+:root{--bg:#f3f1ff;--card:#fff;--ink:#16123a;--line:#dcd8f5;--acc:#4a39c9;--gold:#ffc53d;--c0:#e8384f;--c1:#2f7bff;--c2:#ffb703;--c3:#21b866}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito","Segoe UI",system-ui,sans-serif}
+header{background:#16123a;color:#fff;padding:14px max(4vw,16px);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{margin:0;font-size:24px;color:var(--gold)}
+header .st{margin-left:auto;font-size:14px;opacity:.85}
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px);display:grid;grid-template-columns:280px minmax(0,1fr);gap:20px}
+@media(max-width:820px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+h2{margin:0 0 10px;font-size:20px}
+button,.btn{font:inherit;font-weight:700;min-height:40px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.danger{color:#c01f37;border-color:#f3c4cc}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;padding:9px 11px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:70px;resize:vertical}
+.packs{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.packs button{justify-content:space-between;width:100%;text-align:left}
+.packs button[aria-current=true]{border-color:var(--acc);background:#eeebff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.qlist{display:flex;flex-direction:column;gap:8px}
+.q{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;cursor:pointer;background:#fff}
+.q:hover{border-color:var(--acc)}
+.q .t{font-weight:700}
+.q .a{font-size:14px;opacity:.75}
+.q .meta{display:flex;gap:6px;flex-wrap:wrap;font-size:13px}
+.pill{background:#eeebff;border-radius:999px;padding:1px 9px}
+.pill.ok{background:#d8f5e4}
+dialog{border:0;border-radius:18px;padding:0;width:min(720px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,6,40,.55)}
+.dlg{padding:20px;display:flex;flex-direction:column;gap:12px}
+.ansgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.ansgrid{grid-template-columns:1fr}}
+.ansin{display:flex;gap:8px;align-items:center;border-radius:12px;padding:6px 8px;border:3px solid transparent}
+.ansin b{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
+.ansin.k0 b{background:var(--c0)}.ansin.k1 b{background:var(--c1)}.ansin.k2 b{background:var(--c2)}.ansin.k3 b{background:var(--c3)}
+.ansin.good{border-color:var(--c3);background:#ecfbf2}
+.ansin input[type=radio]{width:22px;height:22px;flex:none;accent-color:var(--c3)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.grid3{grid-template-columns:1fr}}
+label.f{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
+.media{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.media img{max-height:70px;border-radius:8px}
+.empty{padding:30px;text-align:center;opacity:.7}
+#login{max-width:380px;margin:12vh auto;display:flex;flex-direction:column;gap:12px}
+.muted{opacity:.7;font-size:14px}
+.err{color:#c01f37;font-weight:700}
+</style>
+</head>
+<body>
+<header><h1>Éditeur de questions</h1><span class="st" id="st"></span></header>
+<div id="login" class="card">
+ <h2>Connexion</h2>
+ <form id="lf" class="row" style="flex-direction:column;align-items:stretch">
+  <input type="password" id="pw" placeholder="Mot de passe" aria-label="Mot de passe" autocomplete="current-password">
+  <button class="pri" type="submit">Entrer</button>
+  <p class="muted">Mot de passe par défaut : <b>quiz</b> (à changer dans les réglages).</p>
+  <p class="err" id="lerr"></p>
+ </form>
+</div>
+<div class="wrap" id="ui" hidden>
+ <aside>
+  <div class="card">
+   <h2>Packs de questions</h2>
+   <div class="packs" id="packs"></div>
+   <button id="addPack" style="width:100%">+ Nouveau pack</button>
+  </div>
+  <div class="card" style="margin-top:16px">
+   <h2>Réglages</h2>
+   <label class="f">Voix de lecture des questions
+    <select id="voice"><option value="pierre">Pierre (fournie)</option><option value="tom">Tom (si installée)</option></select></label>
+   <p class="muted" id="ttsInfo"></p>
+   <form id="pwf" class="row" style="margin-top:10px"><input type="password" id="npw" placeholder="Nouveau mot de passe" aria-label="Nouveau mot de passe" style="flex:1"><button>Changer</button></form>
+  </div>
+ </aside>
+ <section class="card" id="packView"></section>
+</div>
+<dialog id="dlg"><form class="dlg" id="qf" method="dialog"></form></dialog>
+<input type="file" id="csvIn" accept=".csv,text/csv" hidden>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let PASS = '', packs = [], cur = null, saveT = null, filter = '';
+try { PASS = sessionStorage.getItem('qpass') || ''; } catch (e) { }
+const api = (path, opt = {}) => fetch('/api/admin/' + path, Object.assign({}, opt, { headers: Object.assign({ 'x-pass': PASS }, opt.headers || {}) })).then(async r => { if (r.status === 401) { showLogin('Mot de passe incorrect'); throw new Error('401'); } return r; });
+const uid = () => Math.random().toString(16).slice(2, 12);
+function status(t) { $('st').textContent = t; }
+
+async function login() {
+  const r = await fetch('/api/admin/login', { headers: { 'x-pass': PASS } });
+  if (!r.ok) return showLogin(PASS ? 'Mot de passe incorrect' : '');
+  const info = await r.json();
+  try { sessionStorage.setItem('qpass', PASS); } catch (e) { }
+  $('login').hidden = true; $('ui').hidden = false;
+  if (info.android) $('voice').innerHTML = '<option value="">Voix française par défaut de la TV</option>' + (info.voices || []).map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+  $('voice').value = info.voice || '';
+  $('ttsInfo').textContent = info.android ? 'Chaque nouvelle question est lue automatiquement avec la voix choisie ci-dessus (synthèse vocale de la TV). Les questions fournies gardent la voix de Pierre.' : info.tts ? 'La lecture audio de chaque question est générée automatiquement à l’enregistrement (Piper).' : 'Lecture audio Piper non installée : la TV lira les questions avec sa voix intégrée.';
+  packs = await (await api('packs')).json();
+  cur = packs[0]?.id || null; renderPacks(); renderPack(); pollTTS();
+}
+function showLogin(msg) { $('login').hidden = false; $('ui').hidden = true; $('lerr').textContent = msg || ''; }
+$('lf').onsubmit = e => { e.preventDefault(); PASS = $('pw').value; login(); };
+
+function save() {
+  status('Modifications non enregistrées…'); clearTimeout(saveT);
+  saveT = setTimeout(async () => {
+    try { const r = await api('packs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(packs) }); const j = await r.json(); if (j.ok) { packs = j.packs; status('Enregistré ✓'); pollTTS(); } else status('Erreur : ' + (j.error || '')); }
+    catch (e) { status('Erreur d’enregistrement'); }
+  }, 700);
+}
+let pollT = null;
+async function pollTTS() { clearTimeout(pollT); try { const j = await (await api('ttsstatus')).json(); if (j.pending) { status(`Génération des voix : ${j.pending} question(s) en cours…`); pollT = setTimeout(pollTTS, 2500); } else { const fresh = await (await api('packs')).json(); packs = fresh; renderPack(); } } catch (e) { } }
+
+function renderPacks() {
+  $('packs').innerHTML = packs.map(p => `<button data-id="${esc(p.id)}" aria-current="${p.id === cur}"><span>${esc(p.name)}</span><span class="pill">${p.questions.length}</span></button>`).join('') || '<p class="muted">Aucun pack.</p>';
+}
+$('packs').onclick = e => { const b = e.target.closest('button'); if (!b) return; cur = b.dataset.id; filter = ''; renderPacks(); renderPack(); };
+$('addPack').onclick = () => { const p = { id: uid(), name: 'Nouveau pack', questions: [] }; packs.push(p); cur = p.id; renderPacks(); renderPack(); save(); setTimeout(() => $('pname')?.select(), 50); };
+
+function renderPack() {
+  const p = packs.find(x => x.id === cur);
+  if (!p) { $('packView').innerHTML = '<div class="empty">Crée un pack pour commencer.</div>'; return; }
+  const list = p.questions.map((q, i) => ({ q, i })).filter(({ q }) => !filter || (q.text + ' ' + q.answers.join(' ') + ' ' + q.theme).toLowerCase().includes(filter.toLowerCase()));
+  $('packView').innerHTML = `
+   <div class="row" style="margin-bottom:12px"><input id="pname" value="${esc(p.name)}" aria-label="Nom du pack" style="flex:1;font-size:20px;font-weight:800"><button class="danger" id="delPack">Supprimer le pack</button></div>
+   <div class="toolbar"><button class="pri" id="addQ">+ Ajouter une question</button><button id="imp">Importer un CSV</button><button id="exp">Exporter en CSV</button><button id="tpl">Modèle CSV vide</button>
+    <input id="flt" placeholder="Rechercher…" aria-label="Rechercher" value="${esc(filter)}" style="flex:1;min-width:160px"></div>
+   <div class="qlist" id="ql">${list.length ? list.map(({ q, i }) => `<div class="q" data-i="${i}" tabindex="0"><div><div class="t">${esc(q.text) || '<i>(question vide)</i>'}</div><div class="a">${q.answers.map((a, k) => (k === q.correct ? '✔ ' : '') + esc(a)).join(' · ')}</div><div class="meta">${q.theme ? `<span class="pill">${esc(q.theme)}</span>` : ''}<span class="pill">${'★'.repeat(q.difficulty)}</span><span class="pill">${q.time} s</span>${q.image ? '<span class="pill">image</span>' : ''}${q.audio ? '<span class="pill">son</span>' : ''}${q.tts ? '<span class="pill ok">voix prête</span>' : ''}</div></div><button class="danger" data-del="${i}" aria-label="Supprimer">Suppr.</button></div>`).join('') : '<div class="empty">Aucune question ici.</div>'}</div>`;
+  $('pname').oninput = e => { p.name = e.target.value; renderPacks(); save(); };
+  $('delPack').onclick = () => { if (!confirm(`Supprimer le pack « ${p.name} » et ses ${p.questions.length} questions ?`)) return; packs = packs.filter(x => x !== p); cur = packs[0]?.id || null; renderPacks(); renderPack(); save(); };
+  $('addQ').onclick = () => editQ(p, -1);
+  $('flt').oninput = e => { filter = e.target.value; const pos = e.target.selectionStart; renderPack(); const f = $('flt'); f.focus(); f.setSelectionRange(pos, pos); };
+  $('ql').onclick = e => { const d = e.target.closest('[data-del]'); if (d) { e.stopPropagation(); const i = +d.dataset.del; if (confirm('Supprimer cette question ?')) { p.questions.splice(i, 1); renderPacks(); renderPack(); save(); } return; } const q = e.target.closest('.q'); if (q) editQ(p, +q.dataset.i); };
+  $('ql').onkeydown = e => { if (e.key === 'Enter') { const q = e.target.closest('.q'); if (q) editQ(p, +q.dataset.i); } };
+  $('imp').onclick = () => { $('csvIn').value = ''; $('csvIn').click(); };
+  $('exp').onclick = async () => { const r = await api('export.csv?pack=' + encodeURIComponent(p.id)); dl(await r.blob(), p.name + '.csv'); };
+  $('tpl').onclick = () => dl(new Blob(['﻿question;reponse_A;reponse_B;reponse_C;reponse_D;bonne (A-D);difficulte (1-3);temps (s);theme\r\nQuelle est la capitale de l’Italie ?;Milan;Rome;Naples;Turin;B;1;15;Géographie\r\n'], { type: 'text/csv' }), 'modele_questions.csv');
+}
+function dl(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+$('csvIn').onchange = async () => {
+  const f = $('csvIn').files[0]; if (!f) return; clearTimeout(saveT);
+  const r = await api('import.csv?pack=' + encodeURIComponent(cur || '') + '&name=' + encodeURIComponent(f.name.replace(/\.csv$/i, '')), { method: 'POST', body: await f.arrayBuffer() });
+  const j = await r.json(); packs = await (await api('packs')).json(); cur = j.pack; renderPacks(); renderPack(); status(`${j.added} question(s) importée(s) ✓`); pollTTS();
+};
+
+function editQ(p, i) {
+  const q = i >= 0 ? JSON.parse(JSON.stringify(p.questions[i])) : { id: uid(), text: '', answers: ['', '', '', ''], correct: 0, difficulty: 1, time: 15, theme: p.questions.at(-1)?.theme || '', image: '', audio: '' };
+  const f = $('qf');
+  f.innerHTML = `<h2>${i >= 0 ? 'Modifier la question' : 'Nouvelle question'}</h2>
+   <label class="f">Question<textarea id="qt" required>${esc(q.text)}</textarea></label>
+   <div><b>Réponses</b> <span class="muted">— coche la bonne</span></div>
+   <div class="ansgrid">${q.answers.map((a, k) => `<label class="ansin k${k} ${k === q.correct ? 'good' : ''}"><input type="radio" name="ok" value="${k}" ${k === q.correct ? 'checked' : ''} aria-label="Bonne réponse ${'ABCD'[k]}"><b>${'ABCD'[k]}</b><input id="a${k}" value="${esc(a)}" required aria-label="Réponse ${'ABCD'[k]}"></label>`).join('')}</div>
+   <div class="grid3"><label class="f">Thème<input id="qth" value="${esc(q.theme)}" list="themes"></label>
+    <label class="f">Difficulté<select id="qd">${[1, 2, 3].map(d => `<option value="${d}" ${d === q.difficulty ? 'selected' : ''}>${['Facile', 'Moyenne', 'Difficile'][d - 1]}</option>`).join('')}</select></label>
+    <label class="f">Temps pour répondre<select id="qtm">${[8, 10, 15, 20, 25, 30, 45].map(t => `<option value="${t}" ${t === q.time ? 'selected' : ''}>${t} secondes</option>`).join('')}</select></label></div>
+   <datalist id="themes">${[...new Set(packs.flatMap(x => x.questions.map(y => y.theme)).filter(Boolean))].map(t => `<option value="${esc(t)}">`).join('')}</datalist>
+   <div class="media"><b>Image</b> <span id="imgP">${q.image ? `<img src="/media/${esc(q.image)}" alt="">` : '<span class="muted">aucune</span>'}</span><label class="btn">Choisir…<input type="file" id="img" accept="image/*" hidden></label>${q.image ? '<button type="button" id="rmImg">Retirer</button>' : ''}</div>
+   <div class="media"><b>Son (blind test)</b> <span id="audP">${q.audio ? `<audio controls src="/media/${esc(q.audio)}"></audio>` : '<span class="muted">aucun</span>'}</span><label class="btn">Choisir…<input type="file" id="aud" accept="audio/*" hidden></label>${q.audio ? '<button type="button" id="rmAud">Retirer</button>' : ''}</div>
+   <p class="err" id="qerr"></p>
+   <div class="row" style="justify-content:flex-end"><button type="button" id="cancel">Annuler</button>${i >= 0 ? '' : '<button type="button" id="saveNext">Enregistrer et ajouter une autre</button>'}<button class="pri" type="submit">Enregistrer</button></div>`;
+  f.querySelectorAll('input[name=ok]').forEach(r => r.onchange = () => { q.correct = +r.value; f.querySelectorAll('.ansin').forEach((el, k) => el.classList.toggle('good', k === q.correct)); });
+  const up = async (inp, key, prev) => { const file = inp.files[0]; if (!file) return; if (file.size > 50e6) return $('qerr').textContent = 'Fichier trop lourd (50 Mo max).'; prev.textContent = 'Envoi…'; const r = await api('upload?name=' + encodeURIComponent(file.name), { method: 'POST', body: file }); q[key] = (await r.json()).file; prev.innerHTML = key === 'image' ? `<img src="/media/${esc(q[key])}" alt="">` : `<audio controls src="/media/${esc(q[key])}"></audio>`; };
+  $('img').onchange = () => up($('img'), 'image', $('imgP')); $('aud').onchange = () => up($('aud'), 'audio', $('audP'));
+  if ($('rmImg')) $('rmImg').onclick = () => { q.image = ''; $('imgP').innerHTML = '<span class="muted">aucune</span>'; };
+  if ($('rmAud')) $('rmAud').onclick = () => { q.audio = ''; $('audP').innerHTML = '<span class="muted">aucun</span>'; };
+  $('cancel').onclick = () => $('dlg').close();
+  const commit = () => {
+    q.text = $('qt').value.trim(); q.answers = [0, 1, 2, 3].map(k => $('a' + k).value.trim()); q.theme = $('qth').value.trim(); q.difficulty = +$('qd').value; q.time = +$('qtm').value;
+    if (!q.text || q.answers.some(a => !a)) { $('qerr').textContent = 'Remplis la question et les quatre réponses.'; return false; }
+    if (new Set(q.answers.map(a => a.toLowerCase())).size < 4) { $('qerr').textContent = 'Deux réponses sont identiques.'; return false; }
+    if (i >= 0) p.questions[i] = q; else p.questions.push(q);
+    renderPacks(); renderPack(); save(); return true;
+  };
+  f.onsubmit = e => { e.preventDefault(); if (commit()) $('dlg').close(); };
+  if ($('saveNext')) $('saveNext').onclick = () => { if (commit()) editQ(p, -1); };
+  $('dlg').showModal(); setTimeout(() => $('qt').focus(), 30);
+}
+$('voice').onchange = async () => { await api('config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ voice: $('voice').value }) }); status('Voix changée : régénération des lectures…'); pollTTS(); };
+$('pwf').onsubmit = async e => { e.preventDefault(); const v = $('npw').value.trim(); if (v.length < 3) return status('Mot de passe trop court (3 caractères min.)'); await api('config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: v }) }); PASS = v; try { sessionStorage.setItem('qpass', v); } catch (e) { } $('npw').value = ''; status('Mot de passe changé ✓'); };
+login();
+}
+</script>
+</body>
+</html>
