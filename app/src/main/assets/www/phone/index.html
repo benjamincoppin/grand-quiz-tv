@@ -120,7 +120,7 @@ function render() {
   if (ph === 'theme') return renderTheme(me);
   if (ph === 'themeChosen') return center(`<p class="muted">Thème de la manche</p><h1 style="font-size:38px">${esc(S.theme)}</h1>`);
   if (ph === 'bet') return renderBet(me);
-  if (ph === 'question') return center(`<p class="muted">Écoute la question…</p><div class="qtext">${esc(S.q.text)}</div>`);
+  if (ph === 'question') return center(`<p class="muted">Écoute la question…</p>`);
   if (ph === 'answer') return renderPad(me);
   if (ph === 'reveal') return renderReveal(me);
   if (ph === 'steal') return renderSteal(me);
@@ -218,9 +218,8 @@ function renderBet(me) {
 function renderPad(me) {
   if (!ME.canAnswer) return center(`<h1>Éliminé</h1><p>Tu ne peux plus répondre dans cette manche. Encourage les autres !</p>`);
   const sent = ME.answer !== null && ME.answer !== undefined;
-  app.innerHTML = `<div class="qtext" style="font-size:17px"></div><div class="timer"><i id="tb"></i></div><div class="pad ${sent ? 'sent' : ''}" id="pad">${S.q.answers.map((a, i) => `<button class="k${i} ${ME.answer === i ? 'sel' : ''}" data-i="${i}"><span class="l">${'ABCD'[i]}</span><span class="t"></span></button>`).join('')}</div><p class="muted" style="text-align:center">${sent ? 'Réponse envoyée !' : S.counting ? 'Vite, réponds !' : 'Tu peux répondre dès maintenant'}</p>`;
+  app.innerHTML = `<div class="timer"><i id="tb"></i></div><div class="pad ${sent ? 'sent' : ''}" id="pad">${S.q.answers.map((a, i) => `<button class="k${i} ${ME.answer === i ? 'sel' : ''}" data-i="${i}"><span class="l">${'ABCD'[i]}</span><span class="t"></span></button>`).join('')}</div><p class="muted" style="text-align:center">${sent ? 'Réponse envoyée !' : S.counting ? 'Vite, réponds !' : 'Tu peux répondre dès maintenant'}</p>`;
   [...app.querySelectorAll('.pad .t')].forEach((t, i) => t.textContent = S.q.answers[i]);
-  app.querySelector('.qtext').textContent = S.q.text;
   const tb = $('tb');
   if (S.counting) { const ms = S.remaining || S.q.time * 1000; tb.style.transform = `scaleX(${Math.min(1, ms / (S.q.time * 1000))})`; void tb.offsetWidth; tb.style.transition = `transform ${ms}ms linear`; tb.style.transform = 'scaleX(0)'; }
   if (!sent) $('pad').onclick = e => { const b = e.target.closest('button'); if (!b || $('pad').classList.contains('sent')) return; buzz(30); $('pad').classList.add('sent'); b.classList.add('sel'); net.send({ t: 'answer', choice: +b.dataset.i }); };
