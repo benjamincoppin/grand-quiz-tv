@@ -46,5 +46,10 @@
     "file": "dessins_animes_80_2000.csv",
     "name": "Dessins animés et mangas 80-2000",
     "special": true
+  },
+  {
+    "file": "disney.csv",
+    "name": "Films Disney",
+    "special": true
   }
 ]
