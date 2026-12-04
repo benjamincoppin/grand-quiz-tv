@@ -203,7 +203,7 @@ return Arrays.asList(100, 200, 300);
         fastest = right.isEmpty() ? null : right.get(0).id;
         phase = "reveal";
         if (t.equals("voleur") && nRight > 0 && active().size() > 1) after(4500, () -> { phase = "steal"; eventLine = "x2"; after(12000, this::endSteal); sync(); });
-        else after(6000, this::nextQuestion);
+        else after(5000, this::nextQuestion);
         sync();
     }
     void onSteal(Player p, String victim) {
@@ -240,7 +240,7 @@ return Arrays.asList(100, 200, 300);
         phase = "scores"; hasQ = false;
         List<Player> s = active(); s.sort((a, b) -> b.score - a.score);
         eventLine = s.size() > 1 && s.get(0).score == s.get(1).score ? "s4" : pick("s1", "s2", "s5", "s8");
-        after(12000, this::nextRound); sync();
+        after(9500, this::nextRound); sync();
     }
     void endGame() { clearTimer(); stopDrain(); phase = "podium"; hasQ = false; eventLine = "v1"; sync(); }
 
