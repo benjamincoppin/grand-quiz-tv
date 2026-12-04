@@ -11,6 +11,11 @@ Ensuite, l'appli vérifie elle-même à chaque lancement s'il existe une nouvell
 2. Clique sur **[Proposer une question](../../issues/new?template=question.yml)** et remplis le formulaire.
 3. Quand la question est validée (étiquette `validée`), elle est ajoutée automatiquement au fichier de son thème et apparaît sur la TV au prochain lancement du jeu.
 
+## Thèmes spéciaux
+Un pack marqué « Thème spécial » (case à cocher dans l'éditeur de la TV) n'est jamais mélangé aux parties classiques.
+L'animateur de la partie (le premier joueur connecté) peut le choisir dans « Mode de jeu » : toute la partie utilise alors uniquement ses questions.
+Pour un thème spécial partagé via GitHub, ajoute `"special": true` à sa ligne dans `questions/packs.json`.
+
 ## Pour l'organisateur
 - Les questions partagées sont dans le dossier `questions/` (un fichier CSV par thème, séparateur `;`). On peut aussi les modifier directement sur GitHub.
 - Pour valider une proposition : ouvrir la proposition, vérifier la réponse, ajouter l'étiquette **validée**.

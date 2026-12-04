@@ -395,7 +395,8 @@ function render(s) {
 
   if (ph === 'lobby') {
     show('v-lobby');
-    $('lobbyCount').textContent = s.players.length ? `${s.players.length} candidat${s.players.length > 1 ? 's' : ''} sur le plateau` : '';
+    const spk = s.settings.special && s.packs.find(p => p.id === s.settings.special);
+    $('lobbyCount').textContent = (s.players.length ? `${s.players.length} candidat${s.players.length > 1 ? 's' : ''} sur le plateau` : '') + (spk ? ` · Thème spécial : ${spk.name}` : '');
     $('lobbyHint').textContent = s.players.length ? 'Le joueur ★ lance la partie depuis son téléphone (ou appuie sur OK).' : 'En attente des joueurs…';
     if (changed) { setPose('c_presente'); music('menu'); }
     if (newEvent && s.event.line === 'a5' && unlocked) { SFX.join(); sayLine('a5'); }

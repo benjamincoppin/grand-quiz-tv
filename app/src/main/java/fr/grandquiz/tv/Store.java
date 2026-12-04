@@ -74,7 +74,7 @@ public class Store {
             if (csv == null) continue;
             JSONArray qs = new JSONArray();
             for (JSONObject q : parseCSV(csv)) { q.put("id", "gh" + md5(q.optString("text"))); qs.put(q); }
-            out.put(new JSONObject().put("id", "gh-" + file.replace(".csv", "")).put("name", e.optString("name", file)).put("shared", true).put("questions", qs));
+            out.put(new JSONObject().put("id", "gh-" + file.replace(".csv", "")).put("name", e.optString("name", file)).put("shared", true).put("special", e.optBoolean("special")).put("questions", qs));
         }
         return out;
     }

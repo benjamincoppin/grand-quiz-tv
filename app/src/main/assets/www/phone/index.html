@@ -164,22 +164,31 @@ function renderLobby(me) {
     draft = null;
     return center(`${bigAv(me, 'joie') || av(me, 'big-av')}<h1>C’est bon, ${esc(me.name)} !</h1><p>Tu es dans la partie. Regarde la TV : l’animateur va bientôt lancer le jeu.</p><p class="muted">${S.players.length} joueur${S.players.length > 1 ? 's' : ''} connecté${S.players.length > 1 ? 's' : ''}</p><button class="btn ghost" id="lv" style="max-width:260px">Changer de nom</button>`, () => $('lv').onclick = () => { net.send({ t: 'leave' }); myId = null; store.set('quiz_id', ''); joined = false; view = ''; renderJoin(); });
   }
-  if (!draft) draft = { packs: st.packs.slice(), rounds: st.rounds.slice(), perRound: st.perRound, themeChoice: st.themeChoice !== false };
+  if (!draft) draft = { packs: st.packs.slice(), rounds: st.rounds.slice(), perRound: st.perRound, themeChoice: st.themeChoice !== false, special: st.special || '' };
   if (app.querySelector('#hostset')) { app.querySelector('#np').textContent = `${S.players.length} joueur${S.players.length > 1 ? 's' : ''} connecté${S.players.length > 1 ? 's' : ''}`; return; }
+  const specials = S.packs.filter(p => p.special), normals = S.packs.filter(p => !p.special);
+  if (draft.special && !specials.some(p => p.id === draft.special)) draft.special = '';
   const RN = { classique: 'Classique', mise: 'La mise', voleur: 'Le voleur', elimination: 'Éliminatoire', finale: 'Finale (500 points)' };
   app.innerHTML = `<div id="hostset" style="display:flex;flex-direction:column;gap:14px">
    <h1>Tu es l’animateur ★</h1><p class="muted" id="np"></p>
-   <div class="card"><h2>Questions</h2><div id="pk">${S.packs.length ? S.packs.map(p => `<label class="check"><input type="checkbox" value="${esc(p.id)}" ${!draft.packs.length || draft.packs.includes(p.id) ? 'checked' : ''}> ${esc(p.name)} <span class="muted">(${p.n})</span></label>`).join('') : '<p class="muted">Aucune question : ajoute-les dans l’éditeur.</p>'}</div></div>
+   ${specials.length ? `<div class="card"><h2>Mode de jeu</h2><div id="sp"><label class="check"><input type="radio" name="sp" value="" ${!draft.special ? 'checked' : ''}> Partie classique (tous les thèmes)</label>${specials.map(p => `<label class="check"><input type="radio" name="sp" value="${esc(p.id)}" ${draft.special === p.id ? 'checked' : ''}> ★ ${esc(p.name)} <span class="muted">(${p.n})</span></label>`).join('')}</div><p class="muted" id="spInfo"></p></div>` : ''}
+   <div class="card" id="pkCard"><h2>Questions</h2><div id="pk">${normals.length ? normals.map(p => `<label class="check"><input type="checkbox" value="${esc(p.id)}" ${!draft.packs.length || draft.packs.includes(p.id) ? 'checked' : ''}> ${esc(p.name)} <span class="muted">(${p.n})</span></label>`).join('') : '<p class="muted">Aucune question : ajoute-les dans l’éditeur.</p>'}</div></div>
    <div class="card"><h2>Manches</h2><div id="rd">${Object.entries(RN).map(([k, v]) => `<label class="check"><input type="checkbox" value="${k}" ${draft.rounds.includes(k) ? 'checked' : ''}> ${v}</label>`).join('')}</div>
     <div class="stepper"><button type="button" id="m">−</button><b id="pr">${draft.perRound}</b><button type="button" id="p">+</button><span>questions par manche</span></div>
-    <label class="check"><input type="checkbox" id="tc" ${draft.themeChoice ? 'checked' : ''}> Le dernier choisit le thème de chaque manche</label></div>
+    <label class="check" id="tcRow"><input type="checkbox" id="tc" ${draft.themeChoice ? 'checked' : ''}> Le dernier choisit le thème de chaque manche</label></div>
    <button class="btn" id="go">Lancer la partie</button></div>`;
   $('np').textContent = `${S.players.length} joueur${S.players.length > 1 ? 's' : ''} connecté${S.players.length > 1 ? 's' : ''}`;
   const push = () => {
     const all = [...app.querySelectorAll('#pk input')]; const sel = all.filter(i => i.checked).map(i => i.value);
     draft.packs = sel.length === all.length ? [] : sel; draft.rounds = [...app.querySelectorAll('#rd input:checked')].map(i => i.value); draft.themeChoice = $('tc').checked;
-    net.send({ t: 'settings', settings: draft });
+    const sp = app.querySelector('#sp input:checked'); draft.special = sp ? sp.value : '';
+    refreshMode(); net.send({ t: 'settings', settings: draft });
   };
+  const refreshMode = () => {
+    const on = !!draft.special; $('pkCard').hidden = on; $('tcRow').hidden = on;
+    if ($('spInfo')) $('spInfo').textContent = on ? 'Toute la partie utilisera uniquement les questions de ce thème.' : 'Les thèmes spéciaux ne sont jamais mélangés aux parties classiques.';
+  };
+  refreshMode();
   app.querySelectorAll('input').forEach(i => i.onchange = push);
   $('m').onclick = () => { draft.perRound = Math.max(2, draft.perRound - 1); $('pr').textContent = draft.perRound; push(); };
   $('p').onclick = () => { draft.perRound = Math.min(15, draft.perRound + 1); $('pr').textContent = draft.perRound; push(); };

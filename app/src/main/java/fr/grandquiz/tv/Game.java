@@ -46,7 +46,7 @@ public class Game {
 
     // état
     String phase = "lobby"; List<String> setPacks = new ArrayList<>(); int perRound = 5;
-    List<String> setRounds = new ArrayList<>(Arrays.asList("classique", "mise", "voleur", "elimination", "finale")); boolean themeChoice = true;
+    List<String> setRounds = new ArrayList<>(Arrays.asList("classique", "mise", "voleur", "elimination", "finale")); boolean themeChoice = true; String special = "";
     List<String> rounds = new ArrayList<>(); int ri = -1, qi = -1, seq = 0; List<JSONObject> pool = new ArrayList<>();
     JSONObject qsrc; List<String> qanswers; int qcorrect, qtime; long qtotal; LinkedHashMap<String, Ans> ans = new LinkedHashMap<>(); LinkedHashMap<String, String> steals = new LinkedHashMap<>();
     boolean hasQ = false, counting = false; long t0 = 0, deadline = 0; ScheduledFuture<?> timer;
@@ -72,7 +72,9 @@ public class Game {
         JSONArray packs = store.packs;
         for (int i = 0; i < packs.length(); i++) {
             JSONObject p = packs.optJSONObject(i);
-            if (!setPacks.isEmpty() && !setPacks.contains(p.optString("id"))) continue;
+            // thème spécial : seules ses questions ; sinon les packs spéciaux sont exclus
+            if (!special.isEmpty()) { if (!(p.optBoolean("special") && p.optString("id").equals(special))) continue; }
+            else { if (p.optBoolean("special")) continue; if (!setPacks.isEmpty() && !setPacks.contains(p.optString("id"))) continue; }
             JSONArray qs = p.optJSONArray("questions");
             for (int k = 0; qs != null && k < qs.length(); k++) {
                 JSONObject q = qs.optJSONObject(k); boolean ok = !q.optString("text").isEmpty();
@@ -105,7 +107,7 @@ public class Game {
     }
     void startTheme() {
         List<String> th = themesAvailable();
-        if (!themeChoice || roundType().equals("finale") || th.size() < 2) { nextQuestion(); return; }
+        if (!themeChoice || !special.isEmpty() || roundType().equals("finale") || th.size() < 2) { nextQuestion(); return; }
         List<Player> c = connected(); if (c.isEmpty()) { nextQuestion(); return; }
         int low = Integer.MAX_VALUE; for (Player p : c) low = Math.min(low, p.score);
         List<Player> cand = new ArrayList<>(); for (Player p : c) if (p.score == low) cand.add(p);
@@ -247,13 +249,13 @@ public class Game {
         long rem = timer != null && !timer.isDone() ? Math.max(0, deadline - System.currentTimeMillis() - (phase.equals("answer") ? 500 : 0)) : 0;
         s.put("remaining", rem); s.put("counting", counting);
         if (eventLine != null) s.put("event", new JSONObject().put("line", eventLine)); else s.put("event", JSONObject.NULL);
-        JSONObject st = new JSONObject(); st.put("packs", new JSONArray(setPacks)); st.put("perRound", perRound); st.put("rounds", new JSONArray(setRounds)); st.put("themeChoice", themeChoice);
+        JSONObject st = new JSONObject(); st.put("packs", new JSONArray(setPacks)); st.put("perRound", perRound); st.put("rounds", new JSONArray(setRounds)); st.put("themeChoice", themeChoice); st.put("special", special);
         s.put("settings", st);
         s.put("theme", theme == null ? JSONObject.NULL : theme);
         s.put("themeOptions", phase.equals("theme") && themeOptions != null ? new JSONArray(themeOptions) : JSONObject.NULL);
         s.put("chooser", chooser == null ? JSONObject.NULL : chooser);
         JSONArray pk = new JSONArray();
-        for (int i = 0; i < store.packs.length(); i++) { JSONObject p = store.packs.optJSONObject(i); pk.put(new JSONObject().put("id", p.optString("id")).put("name", p.optString("name")).put("n", p.optJSONArray("questions").length())); }
+        for (int i = 0; i < store.packs.length(); i++) { JSONObject p = store.packs.optJSONObject(i); pk.put(new JSONObject().put("id", p.optString("id")).put("name", p.optString("name")).put("n", p.optJSONArray("questions").length()).put("special", p.optBoolean("special"))); }
         s.put("packs", pk);
         if (hasQ && !phase.equals("bet")) {
             JSONObject q = new JSONObject();
@@ -348,7 +350,10 @@ public class Game {
                     perRound = Math.min(15, Math.max(2, s.optInt("perRound", 5)));
                     setRounds = new ArrayList<>(); JSONArray rd = s.optJSONArray("rounds");
                     for (int i = 0; rd != null && i < rd.length(); i++) if (ROUNDS.containsKey(rd.optString(i))) setRounds.add(rd.optString(i));
-                    themeChoice = s.optBoolean("themeChoice", true); sync();
+                    themeChoice = s.optBoolean("themeChoice", true);
+                    special = ""; String sp = s.optString("special", "");
+                    for (int i = 0; i < store.packs.length(); i++) { JSONObject p = store.packs.optJSONObject(i); if (p.optBoolean("special") && p.optString("id").equals(sp)) special = sp; }
+                    sync();
                 }
                 if (t.equals("start") && phase.equals("lobby")) startGame();
                 if (t.equals("skip")) {
