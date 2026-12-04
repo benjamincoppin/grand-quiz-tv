@@ -26,15 +26,17 @@ public class Game {
     static {
         ROUNDS.put("classique", new String[]{"Manche classique", "m1"});
         ROUNDS.put("mise", new String[]{"La mise", "m2"});
-        ROUNDS.put("voleur", new String[]{"Le voleur", "m4"});
+        ROUNDS.put("voleur", new String[]{"L'entartage", "x1"});
         ROUNDS.put("elimination", new String[]{"Éliminatoire", "m6"});
-        ROUNDS.put("finale", new String[]{"La grande finale", "m7"});
+        ROUNDS.put("finale", new String[]{"La grande finale", "x5"});
     }
-    static final int FINALE_TARGET = 500, STEAL = 200;
+    static final int STEAL = 200, F_BONUS = 200, F_GOOD = 80, F_BAD = 80, F_TIME = 10, F_SOLO = 15;
+    static final List<String> ITEMS = Arrays.asList("bombe", "blop", "grignotteur", "foire");
     static final Random R = new Random();
 
     static class Player {
         String id, name, color, avatar; long joined; int score, fp, streak, best, correctCount, bet; boolean connected, eliminated, spectator; Object ws;
+        double level; boolean out, usedItem, foire; int outOrder; List<String> items = new ArrayList<>();
     }
     static class Ans { int choice; long ms; Ans(int c, long m) { choice = c; ms = m; } }
     static class Res { boolean ok, answered; int choice, delta; Long ms; }
@@ -46,10 +48,11 @@ public class Game {
 
     // état
     String phase = "lobby"; List<String> setPacks = new ArrayList<>(); int perRound = 5;
-    List<String> setRounds = new ArrayList<>(Arrays.asList("classique", "mise", "voleur", "elimination", "finale")); boolean themeChoice = true; String special = "";
+    List<String> setRounds = new ArrayList<>(Arrays.asList("classique", "mise", "voleur", "elimination", "finale")); boolean themeChoice = true, bonusOn = false; String special = "";
     List<String> rounds = new ArrayList<>(); int ri = -1, qi = -1, seq = 0; List<JSONObject> pool = new ArrayList<>();
     JSONObject qsrc; List<String> qanswers; int qcorrect, qtime; long qtotal; LinkedHashMap<String, Ans> ans = new LinkedHashMap<>(); LinkedHashMap<String, String> steals = new LinkedHashMap<>();
-    boolean hasQ = false, counting = false; long t0 = 0, deadline = 0; ScheduledFuture<?> timer;
+    boolean hasQ = false, counting = false; long t0 = 0, tc = 0, deadline = 0; ScheduledFuture<?> timer, drainT;
+    Map<String, List<String>> fx = new HashMap<>(); List<JSONObject> itemLog = new ArrayList<>(); int outCount = 0; List<String> podiumOrder = null; long lastDrain = 0;
     String theme, chooser; List<String> themeOptions; String eventLine; Map<String, Res> results; String fastest; int nRight;
 
     Game(Store s, Sender snd, String url) { store = s; sender = snd; phoneUrl = url; }
@@ -64,7 +67,10 @@ public class Game {
     void clearTimer() { if (timer != null) timer.cancel(false); timer = null; }
     void after(long ms, Runnable fn) { clearTimer(); deadline = System.currentTimeMillis() + ms; timer = ex.schedule(() -> { try { fn.run(); } catch (Exception e) { e.printStackTrace(); } }, ms, TimeUnit.MILLISECONDS); }
     String roundType() { return rounds.get(ri); }
-    int roundLen() { return roundType().equals("finale") ? 15 : perRound; }
+    int roundLen() { return roundType().equals("finale") ? 999 : perRound; }
+    boolean isFinale() { return ri >= 0 && ri < rounds.size() && roundType().equals("finale"); }
+    double drainRate() { return Math.min(60, 12 + 4 * Math.max(0, qi)); }
+    List<Player> alive() { List<Player> l = new ArrayList<>(); for (Player p : active()) if (!p.out) l.add(p); return l; }
 
     // ---------- déroulement ----------
     void startGame() {
@@ -88,14 +94,18 @@ public class Game {
         Collections.shuffle(all); pool = all;
         rounds = new ArrayList<>(); for (String r : setRounds) if (ROUNDS.containsKey(r)) rounds.add(r);
         if (rounds.isEmpty()) rounds.add("classique");
-        for (Player p : active()) { p.score = 0; p.fp = 0; p.streak = 0; p.best = 0; p.correctCount = 0; }
+        for (Player p : active()) { p.score = 0; p.fp = 0; p.streak = 0; p.best = 0; p.correctCount = 0; p.out = false; p.level = 0; p.items.clear(); }
+        podiumOrder = null; outCount = 0;
         ri = -1; phase = "intro"; eventLine = "a9";
         after(Math.max(14000, 7500 + active().size() * 1300L), this::nextRound); sync();
     }
     void nextRound() {
         ri++; qi = -1;
         if (ri >= rounds.size() || pool.isEmpty()) { endGame(); return; }
-        for (Player p : active()) { p.eliminated = false; p.fp = 0; }
+        for (Player p : active()) { p.eliminated = false; p.fp = 0; p.items.clear(); }
+        boolean fin = roundType().equals("finale");
+        if (bonusOn && !fin && active().size() >= 2) for (Player p : active()) for (int k = 0; k < 3; k++) p.items.add(pick(ITEMS));
+        if (fin) { outCount = 0; for (Player p : active()) { p.level = Math.max(0, p.score) + F_BONUS; p.out = false; p.outOrder = 0; } }
         phase = "round"; eventLine = ROUNDS.get(roundType())[1]; theme = null; themeOptions = null; chooser = null;
         after(10000, this::startTheme); sync();
     }
@@ -129,39 +139,40 @@ public class Game {
         qi++;
         String t = roundType();
         int alive = 0; for (Player p : active()) if (!p.eliminated) alive++;
-        boolean finaleDone = false; for (Player p : active()) if (p.fp >= FINALE_TARGET) finaleDone = true;
-        if (qi >= roundLen() || pool.isEmpty() || (t.equals("elimination") && qi > 0 && alive <= 1 && active().size() > 1) || (t.equals("finale") && finaleDone)) { roundEnd(); return; }
+        if (t.equals("finale")) { int al = alive().size(); boolean solo = active().size() == 1; if (pool.isEmpty() || al == 0 || (!solo && al <= 1) || (solo && qi >= F_SOLO) || qi >= 60) { finaleEnd(); return; } }
+        else if (qi >= roundLen() || pool.isEmpty() || (t.equals("elimination") && qi > 0 && alive <= 1 && active().size() > 1)) { roundEnd(); return; }
         qsrc = takeQuestion(); hasQ = true;
         qanswers = new ArrayList<>(); for (int i = 0; i < 4; i++) qanswers.add(qsrc.optJSONArray("answers").optString(i));
         qcorrect = qsrc.optInt("correct"); qtime = qsrc.optInt("time", 15); ans = new LinkedHashMap<>(); steals = new LinkedHashMap<>();
-        for (Player p : active()) p.bet = 0;
+        for (Player p : active()) { p.bet = 0; p.usedItem = false; p.foire = false; }
+        fx = new HashMap<>(); itemLog = new ArrayList<>();
         if (t.equals("mise")) {
-            phase = "bet"; eventLine = "m3";
+            phase = "bet"; eventLine = "x8";
             for (Player p : active()) p.bet = betOptions(p).get(0);
             after(12000, this::readQuestion); sync();
-        } else readQuestion();
+        } else if (t.equals("finale")) finaleQuestion();
+        else readQuestion();
     }
     List<Integer> betOptions(Player p) {
-        int s = Math.max(0, p.score); List<Integer> o = new ArrayList<>();
-        for (int v : new int[]{100, 250, 500}) if (v <= Math.max(100, s)) o.add(v);
-        if (s > 500 && !o.contains(s)) o.add(s); return o;
+return Arrays.asList(100, 200, 300);
     }
     void readQuestion() {
         phase = "answer"; seq++; eventLine = null; counting = false; t0 = System.currentTimeMillis(); qtotal = 0;
         final int s = seq;
         after(25000, () -> { if (s == seq) startCountdown(); }); sync();
     }
-    boolean canAnswer(Player p) { return p != null && !p.spectator && !(ri >= 0 && roundType().equals("elimination") && p.eliminated); }
+    boolean canAnswer(Player p) { return p != null && !p.spectator && !(ri >= 0 && ri < rounds.size() && roundType().equals("elimination") && p.eliminated) && !(isFinale() && p.out); }
     boolean allAnswered() { for (Player p : active()) if (canAnswer(p) && !ans.containsKey(p.id) && p.connected) return false; return true; }
     void startCountdown() {
-        if (!phase.equals("answer") || counting) return;
-        counting = true; qtotal = System.currentTimeMillis() - t0 + qtime * 1000L;
+        if (!phase.equals("answer") || counting || isFinale()) return;
+        counting = true; tc = System.currentTimeMillis(); qtotal = qtime * 1000L;
         if (allAnswered()) { after(800, this::reveal); sync(); return; }
         after(qtime * 1000L + 500, this::reveal); sync();
     }
     void onAnswer(Player p, int choice) {
-        if (!phase.equals("answer") || !canAnswer(p) || ans.containsKey(p.id) || choice < 0 || choice > 3) return;
-        ans.put(p.id, new Ans(choice, System.currentTimeMillis() - t0));
+        if (!phase.equals("answer") || !counting || !canAnswer(p) || ans.containsKey(p.id) || choice < 0 || choice > 3) return;
+        ans.put(p.id, new Ans(choice, System.currentTimeMillis() - tc));
+        if (isFinale()) { finaleAnswer(p, choice); return; }
         if (counting && allAnswered()) after(600, this::reveal);
         sync();
     }
@@ -175,9 +186,10 @@ public class Game {
         for (Player p : elig) {
             Ans a = ans.get(p.id); boolean ok = a != null && a.choice == qcorrect; int d = 0;
             if (t.equals("classique")) d = ok ? 100 + (int) Math.round(400.0 * Math.max(0, total - a.ms) / total) : 0;
+            if (t.equals("voleur")) d = ok ? 100 : 0;
             if (t.equals("mise")) d = ok ? p.bet : -p.bet;
             if (t.equals("elimination")) { d = ok ? 300 : 0; if (!ok) p.eliminated = true; }
-            if (t.equals("finale")) { int r = right.indexOf(p); d = ok ? (r == 0 ? 150 : r == 1 ? 100 : 75) : (a != null ? -50 : 0); p.fp += d; }
+            if (p.foire && d > 0) d *= 2;
             p.score += d; p.streak = ok ? p.streak + 1 : 0; p.best = Math.max(p.best, p.streak); if (ok) p.correctCount++;
             Res res = new Res(); res.ok = ok; res.answered = a != null; res.choice = a != null ? a.choice : -1; res.delta = d; res.ms = a != null ? a.ms : null;
             results.put(p.id, res);
@@ -190,29 +202,38 @@ public class Game {
         else eventLine = pick("b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "b9", "b12", "b13", "b14", "b15");
         fastest = right.isEmpty() ? null : right.get(0).id;
         phase = "reveal";
-        if (t.equals("voleur") && nRight > 0 && active().size() > 1) after(4500, () -> { phase = "steal"; after(9000, this::endSteal); sync(); });
+        if (t.equals("voleur") && nRight > 0 && active().size() > 1) after(4500, () -> { phase = "steal"; eventLine = "x2"; after(12000, this::endSteal); sync(); });
         else after(6000, this::nextQuestion);
         sync();
     }
     void onSteal(Player p, String victim) {
         Res r = results == null ? null : results.get(p.id);
-        if (!phase.equals("steal") || r == null || !r.ok || steals.containsKey(p.id) || p.id.equals(victim) || !players.containsKey(victim)) return;
-        steals.put(p.id, victim); sync();
-        for (Player x : active()) { Res rx = results.get(x.id); if (rx != null && rx.ok && x.connected && !steals.containsKey(x.id)) return; }
-        after(500, this::endSteal);
+        if (!phase.equals("steal") || r == null || !r.ok || !p.id.equals(fastest) || steals.containsKey(p.id) || p.id.equals(victim)) return;
+        if (!victim.isEmpty() && !players.containsKey(victim)) return;
+        steals.put(p.id, victim); endSteal();
     }
     void endSteal() {
         if (!phase.equals("steal")) return;
-        for (Player th : active()) {
-            Res r = results.get(th.id); if (r == null || !r.ok) continue;
-            String v = steals.get(th.id);
-            if (v == null) { Player best = null; for (Player o : active()) if (!o.id.equals(th.id) && (best == null || o.score > best.score)) best = o; if (best == null) continue; v = best.id; steals.put(th.id, v); }
-            Player vp = players.get(v); if (vp == null) continue;
-            int amt = Math.min(STEAL, Math.max(0, vp.score)); vp.score -= amt; th.score += STEAL; r.delta += STEAL;
+        Player th = fastest == null ? null : players.get(fastest);
+        String v = th == null ? null : steals.get(th.id);
+        if (v == null || v.isEmpty()) { if (th != null) steals.put(th.id, ""); }
+        else {
+            Player vp = players.get(v); Res r = results.get(th.id);
+            if (vp != null && r != null) {
+            int amt = Math.min(STEAL, Math.max(0, vp.score)); vp.score -= amt; th.score += amt; r.delta += amt;
             Res rv = results.get(vp.id); if (rv == null) { rv = new Res(); rv.choice = -1; results.put(vp.id, rv); } rv.delta -= amt;
+            }
         }
-        phase = "stolen"; eventLine = pick("i7", "s12", "i8");
+        phase = "stolen"; eventLine = v == null || v.isEmpty() ? "x4" : pick("x3", "i8", "i7");
         after(5000, this::nextQuestion); sync();
+    }
+    void onItem(Player p, String item, String target) {
+        if (!phase.equals("answer") || isFinale() || p.usedItem || !p.items.contains(item)) return;
+        if (item.equals("foire")) { p.foire = true; target = p.id; }
+        else { Player tp = players.get(target); if (tp == null || tp.id.equals(p.id) || tp.spectator || !canAnswer(tp) || ans.containsKey(tp.id)) return; fx.computeIfAbsent(tp.id, k -> new ArrayList<>()).add(item); }
+        p.items.remove(item); p.usedItem = true;
+        try { itemLog.add(new JSONObject().put("from", p.id).put("to", target).put("item", item).put("at", System.currentTimeMillis())); } catch (Exception ignored) { }
+        sync();
     }
     void roundEnd() {
         if (roundType().equals("elimination")) { List<Player> alive = new ArrayList<>(); for (Player p : active()) if (!p.eliminated) alive.add(p); if (alive.size() == 1 && active().size() > 1) alive.get(0).score += 500; }
@@ -221,10 +242,53 @@ public class Game {
         eventLine = s.size() > 1 && s.get(0).score == s.get(1).score ? "s4" : pick("s1", "s2", "s5", "s8");
         after(12000, this::nextRound); sync();
     }
-    void endGame() { clearTimer(); phase = "podium"; hasQ = false; eventLine = "v1"; sync(); }
+    void endGame() { clearTimer(); stopDrain(); phase = "podium"; hasQ = false; eventLine = "v1"; sync(); }
+
+    // ---------- finale : l'échelle ----------
+    void stopDrain() { if (drainT != null) drainT.cancel(false); drainT = null; }
+    void finaleQuestion() {
+        phase = "answer"; seq++; eventLine = qi == 0 ? null : (R.nextInt(5) == 0 ? "q1" : null); counting = false; t0 = System.currentTimeMillis(); qtime = F_TIME;
+        final int s = seq; long show = Math.min(3500, 1200 + qsrc.optString("text").length() * 30L);
+        after(show, () -> { if (s != seq) return; counting = true; tc = System.currentTimeMillis(); lastDrain = tc; qtotal = F_TIME * 1000L; after(F_TIME * 1000L, this::finaleReveal); sync(); });
+        if (drainT == null) drainT = ex.scheduleAtFixedRate(() -> { try { drainTick(); } catch (Exception e) { e.printStackTrace(); } }, 250, 250, TimeUnit.MILLISECONDS);
+        sync();
+    }
+    void knockOut(Player p) { if (p.out) return; p.level = 0; p.out = true; p.outOrder = ++outCount; }
+    boolean finaleOver() { int al = alive().size(); return al == 0 || (active().size() > 1 && al <= 1); }
+    void drainTick() {
+        if (!isFinale() || !phase.equals("answer") || !counting) return;
+        long now = System.currentTimeMillis(); double dt = (now - lastDrain) / 1000.0; lastDrain = now;
+        boolean ko = false;
+        for (Player p : alive()) if (!ans.containsKey(p.id)) { p.level -= drainRate() * dt; if (p.level <= 0) { knockOut(p); ko = true; } }
+        if (ko) eventLine = pick("f6", "i6", "i4");
+        if (finaleOver()) { finaleReveal(); return; }
+        sync();
+    }
+    void finaleAnswer(Player p, int choice) {
+        boolean ok = choice == qcorrect;
+        p.level += ok ? F_GOOD : -F_BAD; if (ok) { p.correctCount++; p.streak++; p.best = Math.max(p.best, p.streak); } else p.streak = 0;
+        if (p.level <= 0) knockOut(p);
+        boolean all = true; for (Player x : alive()) if (!ans.containsKey(x.id) && x.connected) all = false;
+        if (finaleOver() || all) after(300, this::finaleReveal);
+        sync();
+    }
+    void finaleReveal() {
+        if (!phase.equals("answer")) return;
+        results = new LinkedHashMap<>(); nRight = 0;
+        for (Player p : active()) { Ans a = ans.get(p.id); Res r = new Res(); r.answered = a != null; r.ok = a != null && a.choice == qcorrect; r.choice = a == null ? -1 : a.choice; r.delta = a == null ? 0 : (r.ok ? F_GOOD : -F_BAD); r.ms = a == null ? null : a.ms; results.put(p.id, r); if (r.ok) nRight++; }
+        fastest = null; phase = "reveal"; eventLine = null;
+        after(1800, this::nextQuestion); sync();
+    }
+    void finaleEnd() {
+        stopDrain(); hasQ = false;
+        List<Player> l = active();
+        l.sort((a, b) -> a.out != b.out ? (a.out ? 1 : -1) : a.out ? b.outOrder - a.outOrder : Double.compare(b.level, a.level));
+        podiumOrder = new ArrayList<>(); for (Player p : l) podiumOrder.add(p.id);
+        if (ri + 1 >= rounds.size()) endGame(); else roundEnd();
+    }
     void backToLobby() {
-        clearTimer(); phase = "lobby"; ri = -1; qi = -1; hasQ = false; theme = null; themeOptions = null; chooser = null; eventLine = null; results = null; counting = false;
-        for (Player p : active()) { p.score = 0; p.eliminated = false; }
+        clearTimer(); stopDrain(); podiumOrder = null; phase = "lobby"; ri = -1; qi = -1; hasQ = false; theme = null; themeOptions = null; chooser = null; eventLine = null; results = null; counting = false;
+        for (Player p : active()) { p.score = 0; p.eliminated = false; p.out = false; p.items.clear(); }
         sync();
     }
 
@@ -238,18 +302,20 @@ public class Game {
             JSONObject o = new JSONObject();
             o.put("id", p.id); o.put("name", p.name); o.put("color", p.color); o.put("avatar", p.avatar); o.put("score", p.score); o.put("fp", p.fp); o.put("connected", p.connected);
             o.put("eliminated", p.eliminated); o.put("answered", hasQ && ans.containsKey(p.id)); o.put("bet", phase.equals("bet") ? JSONObject.NULL : (Object) p.bet);
+            o.put("level", (int) Math.round(p.level)); o.put("out", p.out); o.put("nItems", p.items.size());
             o.put("streak", p.streak); o.put("best", p.best); o.put("correct", p.correctCount); pl.put(o);
         }
         s.put("players", pl);
         if (ri >= 0 && ri < rounds.size()) {
             JSONObject r = new JSONObject(); String t = roundType();
-            r.put("type", t); r.put("name", ROUNDS.get(t)[0]); r.put("index", ri); r.put("count", rounds.size()); r.put("qi", qi); r.put("qn", roundLen()); r.put("target", FINALE_TARGET);
+            r.put("type", t); r.put("name", ROUNDS.get(t)[0]); r.put("index", ri); r.put("count", rounds.size()); r.put("qi", qi); r.put("qn", roundLen()); r.put("rate", drainRate());
+            if (t.equals("finale")) { int top = 0; for (Player p : active()) top = Math.max(top, Math.max(0, p.score) + F_BONUS); r.put("top", top); }
             s.put("round", r);
         } else s.put("round", JSONObject.NULL);
-        long rem = timer != null && !timer.isDone() ? Math.max(0, deadline - System.currentTimeMillis() - (phase.equals("answer") ? 500 : 0)) : 0;
+        long rem = timer != null && !timer.isDone() ? Math.max(0, deadline - System.currentTimeMillis() - (phase.equals("answer") && !isFinale() ? 500 : 0)) : 0;
         s.put("remaining", rem); s.put("counting", counting);
         if (eventLine != null) s.put("event", new JSONObject().put("line", eventLine)); else s.put("event", JSONObject.NULL);
-        JSONObject st = new JSONObject(); st.put("packs", new JSONArray(setPacks)); st.put("perRound", perRound); st.put("rounds", new JSONArray(setRounds)); st.put("themeChoice", themeChoice); st.put("special", special);
+        JSONObject st = new JSONObject(); st.put("packs", new JSONArray(setPacks)); st.put("perRound", perRound); st.put("rounds", new JSONArray(setRounds)); st.put("themeChoice", themeChoice); st.put("special", special); st.put("bonus", bonusOn);
         s.put("settings", st);
         s.put("theme", theme == null ? JSONObject.NULL : theme);
         s.put("themeOptions", phase.equals("theme") && themeOptions != null ? new JSONArray(themeOptions) : JSONObject.NULL);
@@ -271,6 +337,8 @@ public class Game {
             s.put("q", q);
         }
         if (phase.equals("bet") && hasQ) s.put("betTheme", qsrc.optString("theme"));
+        s.put("items", (phase.equals("answer") || phase.equals("reveal")) ? new JSONArray(itemLog) : new JSONArray());
+        s.put("podiumOrder", podiumOrder == null ? JSONObject.NULL : new JSONArray(podiumOrder));
         return s;
     }
     void sync() {
@@ -286,6 +354,8 @@ public class Game {
                 Ans a = hasQ ? ans.get(p.id) : null; me.put("answer", a == null ? JSONObject.NULL : (Object) a.choice);
                 me.put("bet", p.bet); me.put("betOptions", new JSONArray(betOptions(p)));
                 String sv = steals.get(p.id); me.put("steal", sv == null ? JSONObject.NULL : sv);
+                me.put("items", new JSONArray(p.items)); me.put("usedItem", p.usedItem); me.put("foire", p.foire);
+                List<String> ef = fx.get(p.id); me.put("effects", new JSONArray(ef == null || !phase.equals("answer") ? new ArrayList<String>() : ef));
                 sender.send(p.ws, new JSONObject().put("t", "state").put("s", base).put("me", me).toString());
             }
         } catch (Exception e) { e.printStackTrace(); }
@@ -337,6 +407,7 @@ public class Game {
                 case "answer": onAnswer(me, m.optInt("choice", -1)); break;
                 case "bet": if (phase.equals("bet") && betOptions(me).contains(m.optInt("value"))) { me.bet = m.optInt("value"); sync(); } break;
                 case "steal": onSteal(me, m.optString("victim")); break;
+                case "item": onItem(me, m.optString("item"), m.optString("target")); break;
                 case "theme": if (phase.equals("theme") && me.id.equals(chooser)) chooseTheme(m.optString("theme")); break;
                 case "color": { String c = m.optString("color"); if (Arrays.asList(COLORS).contains(c)) { me.color = c; sync(); } break; }
                 case "avatar": { String a = m.optString("avatar"); if (AVATARS.contains(a)) { me.avatar = a; sync(); } break; }
@@ -350,14 +421,14 @@ public class Game {
                     perRound = Math.min(15, Math.max(2, s.optInt("perRound", 5)));
                     setRounds = new ArrayList<>(); JSONArray rd = s.optJSONArray("rounds");
                     for (int i = 0; rd != null && i < rd.length(); i++) if (ROUNDS.containsKey(rd.optString(i))) setRounds.add(rd.optString(i));
-                    themeChoice = s.optBoolean("themeChoice", true);
+                    themeChoice = s.optBoolean("themeChoice", true); bonusOn = s.optBoolean("bonus", false);
                     special = ""; String sp = s.optString("special", "");
                     for (int i = 0; i < store.packs.length(); i++) { JSONObject p = store.packs.optJSONObject(i); if (p.optBoolean("special") && p.optString("id").equals(sp)) special = sp; }
                     sync();
                 }
                 if (t.equals("start") && phase.equals("lobby")) startGame();
                 if (t.equals("skip")) {
-                    if (phase.equals("answer") && !counting) startCountdown();
+                    if (phase.equals("answer") && !counting && !isFinale()) startCountdown();
                     else if (timer != null) {
                         Runnable fn = null;
                         switch (phase) {
@@ -366,7 +437,7 @@ public class Game {
                             case "theme": fn = () -> chooseTheme(pick(themeOptions)); break;
                             case "themeChosen": case "reveal": case "stolen": fn = this::nextQuestion; break;
                             case "bet": fn = this::readQuestion; break;
-                            case "answer": fn = this::reveal; break;
+                            case "answer": fn = isFinale() ? this::finaleReveal : this::reveal; break;
                             case "steal": fn = this::endSteal; break;
                         }
                         if (fn != null) { clearTimer(); fn.run(); }

@@ -94,4 +94,13 @@ window.LINES = {
   i1: ["Oh !", "exc"], i2: ["Ah !", "exc"], i3: ["Hmm…", "slow"], i4: ["Ouh là là !", "exc"], i5: ["Waouh !", "exc"],
   i6: ["Aïe !", "norm"], i7: ["Hé hé hé…", "norm"], i8: ["Ha ha ha !", "exc"], i9: ["Oups !", "norm"], i10: ["Yes !", "exc"],
   i11: ["Pfff…", "slow"], i12: ["Allez !", "exc"], i13: ["Ooooh…", "slow"], i14: ["Hein ?!", "exc"], i15: ["Chut !", "norm"],
+  // nouvelles répliques (dites par la synthèse vocale tant qu'elles ne sont pas enregistrées)
+  x1: ["Attention, voici l'entartage ! Le premier à trouver la bonne réponse pourra entarter l'adversaire de son choix… et lui voler des points !", "exc"],
+  x2: ["Le plus rapide a gagné le droit d'entarter quelqu'un ! Qui va prendre la tarte ?", "exc"],
+  x3: ["Splatch ! En pleine figure !", "exc"],
+  x4: ["Pas de tarte cette fois… quel gentleman !", "norm"],
+  x5: ["Et maintenant… la grande finale ! Vos points deviennent votre échelle. Le temps vous fait descendre, les bonnes réponses vous font remonter. Le dernier encore debout remporte la partie !", "exc"],
+  x6: ["Oh ! Un malus vient d'être lancé !", "exc"],
+  x7: ["Et un candidat tombe de l'échelle !", "exc"],
+  x8: ["Faites vos mises : cent, deux cents ou trois cents points !", "norm"],
 };

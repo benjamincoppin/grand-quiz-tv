@@ -68,6 +68,22 @@ input[type=text]:focus{border-color:var(--gold)}
 .victims button .av{width:42px;height:42px}
 .victims button span:last-child{margin-left:auto;opacity:.8}
 .hostbar{display:flex;gap:10px;padding:0 16px 14px}
+.items{display:flex;gap:8px;align-items:center}
+.items button{flex:1;min-height:54px;border:0;border-radius:16px;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-weight:800;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;padding:4px}
+.items button b{font-size:24px}.items button:disabled{opacity:.35}
+.items .x2{background:#ffc53d;color:#16123a;border-radius:14px;padding:8px 10px;font-weight:800;flex:none}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden}
+#fx .bomb{position:absolute;width:74px;height:74px;font-size:58px;line-height:74px;text-align:center;pointer-events:auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));animation:wob .4s ease-in-out infinite alternate}
+@keyframes wob{to{transform:rotate(14deg) scale(1.08)}}
+#fx canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:auto;touch-action:none}
+#fx .freeze{position:absolute;inset:0;pointer-events:auto;background:rgba(160,220,255,.55);backdrop-filter:blur(3px);display:grid;place-items:center;font-size:54px;font-weight:800;color:#fff;text-shadow:0 4px 0 #2f7bff;animation:shake .12s linear 8}
+#fx .boom{position:absolute;font-size:120px;animation:boom .6s ease-out forwards}
+@keyframes boom{from{transform:scale(.3);opacity:1}to{transform:scale(2.4);opacity:0}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.toast{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 60px);z-index:9;background:#a855f7;border-radius:16px;padding:12px 16px;font-weight:800;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.4);animation:tin .35s cubic-bezier(.3,1.5,.5,1)}
+@keyframes tin{from{transform:translateY(-30px) scale(.8);opacity:0}}
+.pick{position:fixed;inset:0;z-index:10;background:rgba(9,5,48,.92);display:flex;flex-direction:column;gap:12px;padding:24px 16px;justify-content:center}
+.gauge{font-size:64px;font-weight:800;color:var(--gold);line-height:1;text-align:center;font-variant-numeric:tabular-nums}
 .rank{font-size:80px;font-weight:800;color:var(--gold);line-height:1}
 html.offline body::before{content:"Reconnexion…";position:fixed;top:0;left:0;right:0;background:#e8384f;text-align:center;padding:6px;z-index:9;font-weight:800}
 </style>
@@ -75,6 +91,7 @@ html.offline body::before{content:"Reconnexion…";position:fixed;top:0;left:0;r
 <body>
 <header id="hdr" hidden></header>
 <main id="app"></main>
+<div id="fx"></div>
 <div class="hostbar" id="hostbar" hidden></div>
 <script src="/shared/net.js"></script>
 <script src="/shared/avatars.js"></script>
@@ -88,10 +105,10 @@ let COLORS = ['#e8384f', '#2f7bff', '#ffb703', '#21b866', '#a855f7', '#ff7a3d', 
 let S = null, ME = null, view = '', joined = false, lastKey = '', timerT = null;
 const RULES = {
   classique: 'Réponds vite : plus tu es rapide, plus tu gagnes de points.',
-  mise: 'Avant chaque question, tu mises des points. Bonne réponse : tu les gagnes. Mauvaise : tu les perds.',
-  voleur: 'Bonne réponse = tu voles 200 points à qui tu veux !',
+  mise: 'Avant chaque question, mise 100, 200 ou 300 points. Bonne réponse : tu les gagnes. Mauvaise : tu les perds.',
+  voleur: 'Le premier à trouver la bonne réponse peut entarter un adversaire et lui voler 200 points !',
   elimination: 'Une erreur et tu es éliminé de la manche.',
-  finale: 'Le premier à 500 points dans la manche gagne !',
+  finale: 'Tes points deviennent ton échelle. Le temps te fait descendre : réponds vite et juste pour remonter. Tout en bas, tu es éliminé !',
 };
 const net = Net(m => {
   if (m.t === 'joined') { myId = m.id; store.set('quiz_id', m.id); COLORS = m.colors || COLORS; joined = true; }
@@ -107,28 +124,28 @@ function render() {
   const me = meP();
   if (!me || !joined) return renderJoin();
   $('hdr').hidden = false;
-  const sc = S.round?.type === 'finale' && S.phase !== 'scores' && S.phase !== 'podium' ? `${me.fp} / ${S.round.target}` : `${me.score} pts`;
+  const sc = S.round?.type === 'finale' && S.phase !== 'scores' && S.phase !== 'podium' ? (me.out ? 'Tombé !' : `▲ ${me.level}`) : `${me.score} pts`;
   $('hdr').innerHTML = `${av(me)}<span>${esc(me.name)}</span><span class="sc">${esc(sc)}</span>`;
   document.documentElement.style.setProperty('--me', me.color);
   renderHostBar();
-  const key = S.phase + '|' + (S.counting ? 'c' : '') + '|' + (S.theme || '') + '|' + S.seq + '|' + (S.round ? S.round.index + ':' + S.round.qi : '') + '|' + (ME.answer ?? '') + '|' + ME.bet + '|' + (ME.steal || '');
+  const key = S.phase + '|' + (S.counting ? 'c' : '') + '|' + (S.theme || '') + '|' + S.seq + '|' + (S.round ? S.round.index + ':' + S.round.qi : '') + '|' + (ME.answer ?? '') + '|' + ME.bet + '|' + (ME.steal ?? '') + '|' + (ME.items || []).join(',') + ME.usedItem + ME.foire + '|' + (ME.effects || []).join(',') + '|' + (S.round?.type === 'finale' && me.out);
   const ph = S.phase;
   if (ph === 'lobby') return renderLobby(me);
   if (key === lastKey) return; lastKey = key;
-  clearInterval(timerT);
+  clearInterval(timerT); syncFx(); closePick();
   if (ph === 'intro' || ph === 'round') return center(`<h2 class="muted">${ph === 'intro' ? 'La partie commence' : 'Manche ' + (S.round.index + 1) + ' / ' + S.round.count}</h2><h1>${esc(S.round ? S.round.name : 'C’est parti !')}</h1><p>${esc(S.round ? RULES[S.round.type] : 'Regarde la TV !')}</p>`);
   if (ph === 'theme') return renderTheme(me);
   if (ph === 'themeChosen') return center(`<p class="muted">Thème de la manche</p><h1 style="font-size:38px">${esc(S.theme)}</h1>`);
   if (ph === 'bet') return renderBet(me);
   if (ph === 'question') return center(`<p class="muted">Écoute la question…</p>`);
-  if (ph === 'answer') return renderPad(me);
+  if (ph === 'answer') return S.counting ? renderPad(me) : renderListen(me);
   if (ph === 'reveal') return renderReveal(me);
   if (ph === 'steal') return renderSteal(me);
-  if (ph === 'stolen') { const nm = id => S.players.find(p => p.id === id)?.name || '?'; return center(`<h1>Vols</h1>${Object.entries(S.steals || {}).map(([a, b]) => `<p><b>${esc(nm(a))}</b> vole <b>${esc(nm(b))}</b></p>`).join('') || '<p>Personne n’a volé.</p>'}`); }
+  if (ph === 'stolen') { const nm = id => S.players.find(p => p.id === id)?.name || '?'; const e = Object.entries(S.steals || {})[0]; if (e && e[1] === myId) buzz([200, 80, 200]); return center(`<div style="font-size:90px">🥧</div>${e && e[1] ? `<h1>${esc(nm(e[0]))} entarte ${e[1] === myId ? 'toi' : esc(nm(e[1]))} !</h1>` : '<h1>Pas d’entartage</h1>'}<p class="muted">Regarde la TV !</p>`); }
   if (ph === 'scores') { const r = rankOf(me); return center(`<p class="muted">Fin de la manche</p><div class="rank">${r}<sup style="font-size:30px">${r === 1 ? 'er' : 'e'}</sup></div><h2>${me.score} points</h2><p class="muted">sur ${S.players.length} joueurs</p>`); }
   if (ph === 'podium') { const r = rankOf(me); buzz(r === 1 ? [100, 60, 100, 60, 300] : 80); return center(`${bigAv(me, r === 1 ? 'joie' : r <= 3 ? 'neutre' : 'triste')}<h1>${r === 1 ? 'Victoire !' : 'Partie terminée'}</h1><div class="rank">${r}<sup style="font-size:30px">${r === 1 ? 'er' : 'e'}</sup></div><h2>${me.score} points · ${me.correct} bonne${me.correct > 1 ? 's' : ''} réponse${me.correct > 1 ? 's' : ''}</h2>${ME.isHost ? '<button class="btn" id="again">Nouvelle partie</button>' : '<p class="muted">L’animateur peut relancer une partie.</p>'}`, () => { const b = $('again'); if (b) b.onclick = () => net.send({ t: 'lobby' }); }); }
 }
-function rankOf(me) { return S.players.filter(p => p.score > me.score).length + 1; }
+function rankOf(me) { if (S.phase === 'podium' && S.podiumOrder) return S.podiumOrder.indexOf(me.id) + 1; return S.players.filter(p => p.score > me.score).length + 1; }
 function center(html, after) { app.innerHTML = `<div class="center">${html}</div>`; after && after(); }
 
 function renderJoin() {
@@ -164,23 +181,24 @@ function renderLobby(me) {
     draft = null;
     return center(`${bigAv(me, 'joie') || av(me, 'big-av')}<h1>C’est bon, ${esc(me.name)} !</h1><p>Tu es dans la partie. Regarde la TV : l’animateur va bientôt lancer le jeu.</p><p class="muted">${S.players.length} joueur${S.players.length > 1 ? 's' : ''} connecté${S.players.length > 1 ? 's' : ''}</p><button class="btn ghost" id="lv" style="max-width:260px">Changer de nom</button>`, () => $('lv').onclick = () => { net.send({ t: 'leave' }); myId = null; store.set('quiz_id', ''); joined = false; view = ''; renderJoin(); });
   }
-  if (!draft) draft = { packs: st.packs.slice(), rounds: st.rounds.slice(), perRound: st.perRound, themeChoice: st.themeChoice !== false, special: st.special || '' };
+  if (!draft) draft = { packs: st.packs.slice(), rounds: st.rounds.slice(), perRound: st.perRound, themeChoice: st.themeChoice !== false, special: st.special || '', bonus: !!st.bonus };
   if (app.querySelector('#hostset')) { app.querySelector('#np').textContent = `${S.players.length} joueur${S.players.length > 1 ? 's' : ''} connecté${S.players.length > 1 ? 's' : ''}`; return; }
   const specials = S.packs.filter(p => p.special), normals = S.packs.filter(p => !p.special);
   if (draft.special && !specials.some(p => p.id === draft.special)) draft.special = '';
-  const RN = { classique: 'Classique', mise: 'La mise', voleur: 'Le voleur', elimination: 'Éliminatoire', finale: 'Finale (500 points)' };
+  const RN = { classique: 'Classique', mise: 'La mise', voleur: 'L’entartage', elimination: 'Éliminatoire', finale: 'Finale : l’échelle' };
   app.innerHTML = `<div id="hostset" style="display:flex;flex-direction:column;gap:14px">
    <h1>Tu es l’animateur ★</h1><p class="muted" id="np"></p>
    ${specials.length ? `<div class="card"><h2>Mode de jeu</h2><div id="sp"><label class="check"><input type="radio" name="sp" value="" ${!draft.special ? 'checked' : ''}> Partie classique (tous les thèmes)</label>${specials.map(p => `<label class="check"><input type="radio" name="sp" value="${esc(p.id)}" ${draft.special === p.id ? 'checked' : ''}> ★ ${esc(p.name)} <span class="muted">(${p.n})</span></label>`).join('')}</div><p class="muted" id="spInfo"></p></div>` : ''}
    <div class="card" id="pkCard"><h2>Questions</h2><div id="pk">${normals.length ? normals.map(p => `<label class="check"><input type="checkbox" value="${esc(p.id)}" ${!draft.packs.length || draft.packs.includes(p.id) ? 'checked' : ''}> ${esc(p.name)} <span class="muted">(${p.n})</span></label>`).join('') : '<p class="muted">Aucune question : ajoute-les dans l’éditeur.</p>'}</div></div>
    <div class="card"><h2>Manches</h2><div id="rd">${Object.entries(RN).map(([k, v]) => `<label class="check"><input type="checkbox" value="${k}" ${draft.rounds.includes(k) ? 'checked' : ''}> ${v}</label>`).join('')}</div>
     <div class="stepper"><button type="button" id="m">−</button><b id="pr">${draft.perRound}</b><button type="button" id="p">+</button><span>questions par manche</span></div>
-    <label class="check" id="tcRow"><input type="checkbox" id="tc" ${draft.themeChoice ? 'checked' : ''}> Le dernier choisit le thème de chaque manche</label></div>
+    <label class="check" id="tcRow"><input type="checkbox" id="tc" ${draft.themeChoice ? 'checked' : ''}> Le dernier choisit le thème de chaque manche</label>
+    <label class="check"><input type="checkbox" id="bn" ${draft.bonus ? 'checked' : ''}> Bonus et malus (à partir de 2 joueurs)</label></div>
    <button class="btn" id="go">Lancer la partie</button></div>`;
   $('np').textContent = `${S.players.length} joueur${S.players.length > 1 ? 's' : ''} connecté${S.players.length > 1 ? 's' : ''}`;
   const push = () => {
     const all = [...app.querySelectorAll('#pk input')]; const sel = all.filter(i => i.checked).map(i => i.value);
-    draft.packs = sel.length === all.length ? [] : sel; draft.rounds = [...app.querySelectorAll('#rd input:checked')].map(i => i.value); draft.themeChoice = $('tc').checked;
+    draft.packs = sel.length === all.length ? [] : sel; draft.rounds = [...app.querySelectorAll('#rd input:checked')].map(i => i.value); draft.themeChoice = $('tc').checked; draft.bonus = $('bn').checked;
     const sp = app.querySelector('#sp input:checked'); draft.special = sp ? sp.value : '';
     refreshMode(); net.send({ t: 'settings', settings: draft });
   };
@@ -212,17 +230,97 @@ function renderTheme(me) {
 }
 function renderBet(me) {
   const opts = ME.betOptions;
-  center(`<h1>Combien mises-tu ?</h1><p>${esc(S.betTheme ? 'Thème : ' + S.betTheme : 'Thème surprise')}</p><div class="bets">${opts.map(v => `<button aria-pressed="${ME.bet === v}" data-v="${v}">${v === me.score && v > 500 ? 'Tout (' + v + ')' : v}</button>`).join('')}</div><p class="muted">Tu as ${me.score} points</p>`,
+  center(`<h1>Combien mises-tu ?</h1><p>${esc(S.betTheme ? 'Thème : ' + S.betTheme : 'Thème surprise')}</p><div class="bets" style="grid-template-columns:1fr">${opts.map(v => `<button aria-pressed="${ME.bet === v}" data-v="${v}">${v} points</button>`).join('')}</div><p class="muted">Tu as ${me.score} points</p>`,
     () => app.querySelector('.bets').onclick = e => { const b = e.target.closest('button'); if (b) { buzz(20); net.send({ t: 'bet', value: +b.dataset.v }); } });
 }
+const ITEM = { bombe: ['💣', 'Bombardifier'], blop: ['🟢', 'Blop'], grignotteur: ['🐛', 'Grignotteur'], foire: ['🎪', 'Foire au point'] };
+const ITEM_HELP = { bombe: 'Une bombe se balade sur l’écran : si tu la touches, ton écran gèle 1 seconde !', blop: 'Du Blop recouvre tes réponses : frotte l’écran pour le nettoyer !', grignotteur: 'Le Grignotteur a mangé des lettres de tes réponses !' };
+function itemsBar(me) {
+  const it = ME.items || []; if (S.round?.type === 'finale' || (!it.length && !ME.foire)) return '';
+  return `<div class="items" id="items">${ME.foire ? '<span class="x2">🎪 ×2</span>' : ''}${it.map((k, i) => `<button data-i="${i}" ${ME.usedItem ? 'disabled' : ''}><b>${ITEM[k][0]}</b>${ITEM[k][1]}</button>`).join('')}</div>`;
+}
+function bindItems(me) {
+  const el = $('items'); if (!el) return;
+  el.onclick = e => {
+    const b = e.target.closest('button'); if (!b || ME.usedItem) return; const k = ME.items[+b.dataset.i]; buzz(20);
+    if (k === 'foire') return net.send({ t: 'item', item: k });
+    const tg = S.players.filter(p => p.id !== myId && p.connected && !(S.round?.type === 'elimination' && p.eliminated));
+    if (!tg.length) return;
+    const d = document.createElement('div'); d.className = 'pick'; d.id = 'pick';
+    d.innerHTML = `<h1 style="text-align:center">${ITEM[k][0]} ${ITEM[k][1]}</h1><p class="muted" style="text-align:center">À qui l’envoyer ?</p><div class="victims">${tg.map(p => `<button data-id="${esc(p.id)}">${av(p)}<span>${esc(p.name)}</span><span>${p.score} pts</span></button>`).join('')}</div><button class="btn ghost" id="pkx">Annuler</button>`;
+    document.body.appendChild(d);
+    d.onclick = ev => { const t = ev.target.closest('button'); if (!t) return; if (t.id !== 'pkx') { buzz(40); net.send({ t: 'item', item: k, target: t.dataset.id }); } closePick(); };
+  };
+}
+function closePick() { const d = $('pick'); if (d) d.remove(); }
+function renderListen(me) {
+  if (!ME.canAnswer) return center(S.round.type === 'finale' ? `${bigAv(me, 'triste')}<h1>Tombé de l’échelle !</h1><p>Tu es éliminé de la finale. Regarde les autres !</p>` : `<h1>Éliminé</h1><p>Tu ne peux plus répondre dans cette manche. Encourage les autres !</p>`);
+  const fin = S.round.type === 'finale';
+  app.innerHTML = `${itemsBar(me)}<div class="center"><div style="font-size:70px">${fin ? '👀' : '📺'}</div><h1>${fin ? 'Lis la question sur la TV' : 'Écoute la question…'}</h1><p class="muted">${fin ? 'Les réponses arrivent !' : 'Les réponses arrivent après la lecture.'}</p>${ME.items?.length && !ME.usedItem && !fin ? '<p class="muted">C’est le moment d’envoyer un malus !</p>' : ''}</div>`;
+  bindItems(me);
+}
+const GRIGNOTE = (t, seed) => { let x = seed * 9301 + 49297; return [...t].map(c => { x = (x * 9301 + 49297) % 233280; return /[\p{L}\p{N}]/u.test(c) && x / 233280 < .45 ? '_' : c; }).join(''); };
 function renderPad(me) {
-  if (!ME.canAnswer) return center(`<h1>Éliminé</h1><p>Tu ne peux plus répondre dans cette manche. Encourage les autres !</p>`);
-  const sent = ME.answer !== null && ME.answer !== undefined;
-  app.innerHTML = `<div class="timer"><i id="tb"></i></div><div class="pad ${sent ? 'sent' : ''}" id="pad">${S.q.answers.map((a, i) => `<button class="k${i} ${ME.answer === i ? 'sel' : ''}" data-i="${i}"><span class="l">${'ABCD'[i]}</span><span class="t"></span></button>`).join('')}</div><p class="muted" style="text-align:center">${sent ? 'Réponse envoyée !' : S.counting ? 'Vite, réponds !' : 'Tu peux répondre dès maintenant'}</p>`;
-  [...app.querySelectorAll('.pad .t')].forEach((t, i) => t.textContent = S.q.answers[i]);
-  const tb = $('tb');
-  if (S.counting) { const ms = S.remaining || S.q.time * 1000; tb.style.transform = `scaleX(${Math.min(1, ms / (S.q.time * 1000))})`; void tb.offsetWidth; tb.style.transition = `transform ${ms}ms linear`; tb.style.transform = 'scaleX(0)'; }
-  if (!sent) $('pad').onclick = e => { const b = e.target.closest('button'); if (!b || $('pad').classList.contains('sent')) return; buzz(30); $('pad').classList.add('sent'); b.classList.add('sel'); net.send({ t: 'answer', choice: +b.dataset.i }); };
+  if (!ME.canAnswer) return renderListen(me);
+  const sent = ME.answer !== null && ME.answer !== undefined, fin = S.round.type === 'finale';
+  const grig = (ME.effects || []).includes('grignotteur');
+  app.innerHTML = `${itemsBar(me)}${fin ? `<div class="gauge" id="gauge">▲ ${me.level}</div>` : ''}<div class="timer"><i id="tb"></i></div><div class="pad ${sent ? 'sent' : ''}" id="pad">${S.q.answers.map((a, i) => `<button class="k${i} ${ME.answer === i ? 'sel' : ''}" data-i="${i}"><span class="l">${'ABCD'[i]}</span><span class="t"></span></button>`).join('')}</div><p class="muted" style="text-align:center">${sent ? 'Réponse envoyée !' : 'Vite, réponds !'}</p>`;
+  [...app.querySelectorAll('.pad .t')].forEach((t, i) => t.textContent = grig ? GRIGNOTE(S.q.answers[i], S.seq * 7 + i) : S.q.answers[i]);
+  bindItems(me);
+  if (!sent) $('pad').onclick = e => { const b = e.target.closest('button'); if (!b || $('pad').classList.contains('sent') || frozen) return; buzz(30); $('pad').classList.add('sent'); b.classList.add('sel'); net.send({ t: 'answer', choice: +b.dataset.i }); };
+}
+// ---------- barre de temps régulière (calculée à chaque image) ----------
+let tEnd = 0, tTot = 1, tSeq = -1;
+(function loop() {
+  if (S && S.phase === 'answer' && S.counting) {
+    if (tSeq !== S.seq) { tSeq = S.seq; tTot = (S.q?.time || 15) * 1000; tEnd = Date.now() + Math.min(tTot, S.remaining || tTot); }
+    const k = Math.max(0, Math.min(1, (tEnd - Date.now()) / tTot));
+    document.querySelectorAll('.timer i').forEach(b => b.style.transform = `scaleX(${k})`);
+  }
+  const g = $('gauge'), me = meP(); if (g && me) g.textContent = me.out ? 'Tombé !' : '▲ ' + me.level;
+  requestAnimationFrame(loop);
+})();
+// ---------- malus reçus ----------
+let fxSeq = -1, fxDone = [], frozen = false, bombRAF = 0;
+function syncFx() {
+  const fx = $('fx');
+  if (!S || S.phase !== 'answer' || fxSeq !== S.seq) { fx.innerHTML = ''; cancelAnimationFrame(bombRAF); fxDone = []; frozen = false; fxSeq = -1; }
+  if (!S || S.phase !== 'answer') return;
+  fxSeq = S.seq;
+  (ME.effects || []).forEach((k, i) => {
+    const id = k + i; if (fxDone.includes(id)) return; fxDone.push(id);
+    const from = (S.items || []).filter(x => x.to === myId && x.item === k).map(x => S.players.find(p => p.id === x.from)?.name)[0];
+    toast(`${ITEM[k][0]} ${from ? esc(from) + ' t’envoie' : 'Tu reçois'} : ${ITEM[k][1]} !<br><small>${ITEM_HELP[k]}</small>`); buzz([80, 40, 80]);
+    if (k === 'bombe') addBomb(fx);
+    if (k === 'blop') addBlop(fx);
+  });
+}
+function toast(h) { const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = h; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
+function addBomb(fx) {
+  const b = document.createElement('div'); b.className = 'bomb'; b.textContent = '💣'; fx.appendChild(b);
+  let x = Math.random() * (innerWidth - 80), y = innerHeight * .35, vx = 3.2 * (Math.random() < .5 ? -1 : 1), vy = 2.6;
+  const mv = () => { x += vx; y += vy; if (x < 0 || x > innerWidth - 74) vx *= -1; if (y < innerHeight * .2 || y > innerHeight - 80) vy *= -1; b.style.left = x + 'px'; b.style.top = y + 'px'; if (b.isConnected) bombRAF = requestAnimationFrame(mv); };
+  mv();
+  b.onpointerdown = e => {
+    e.preventDefault(); e.stopPropagation(); b.remove(); buzz(400);
+    const bo = document.createElement('div'); bo.className = 'boom'; bo.textContent = '💥'; bo.style.left = (x - 40) + 'px'; bo.style.top = (y - 40) + 'px'; fx.appendChild(bo); setTimeout(() => bo.remove(), 700);
+    const f = document.createElement('div'); f.className = 'freeze'; f.textContent = '❄️ Gelé !'; fx.appendChild(f); frozen = true;
+    setTimeout(() => { f.remove(); frozen = false; }, 1000);
+  };
+}
+function addBlop(fx) {
+  const c = document.createElement('canvas'); const W = c.width = innerWidth, H = c.height = innerHeight; fx.appendChild(c);
+  const g = c.getContext('2d'); const top = H * .18;
+  for (let i = 0; i < 26; i++) { const r = 50 + Math.random() * 90; const x = Math.random() * W, y = top + Math.random() * (H - top); const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(70,220,60,.82)'); gr.addColorStop(.7, 'rgba(40,180,40,.7)'); gr.addColorStop(1, 'rgba(40,180,40,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  g.fillStyle = 'rgba(60,200,50,.45)'; g.fillRect(0, top, W, H - top);
+  let down = null, moved = 0;
+  const wipe = (x, y) => { g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(x, y, 34, 0, 7); g.fill(); g.globalCompositeOperation = 'source-over'; };
+  c.onpointerdown = e => { down = [e.clientX, e.clientY]; moved = 0; };
+  c.onpointermove = e => { if (!down) return; moved += Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0) + 4; wipe(e.clientX, e.clientY); };
+  c.onpointerup = e => {
+    if (down && moved < 20) { c.style.pointerEvents = 'none'; const el = document.elementFromPoint(e.clientX, e.clientY); c.style.pointerEvents = ''; if (el) el.click(); }
+    down = null;
+  };
 }
 function renderReveal(me) {
   const r = S.results.res[me.id];
@@ -231,15 +329,16 @@ function renderReveal(me) {
   buzz(r.ok ? [60, 40, 60] : 250);
   const d = r.delta ? `<div class="delta ${r.delta > 0 ? 'ok' : 'ko'}">${r.delta > 0 ? '+' : ''}${r.delta} points</div>` : '';
   const elim = S.round.type === 'elimination' && !r.ok ? '<p>Tu es éliminé de cette manche.</p>' : '';
-  const steal = S.round.type === 'voleur' && r.ok ? '<p>Prépare-toi à voler quelqu’un…</p>' : '';
+  const steal = S.round.type === 'voleur' && S.results.fastest === me.id ? '<p>🥧 Tu es le plus rapide : prépare la tarte !</p>' : '';
   center(`${bigAv(me, r.ok ? 'joie' : r.answered ? 'triste' : 'surpris')}<div class="result ${r.ok ? 'ok' : 'ko'}">${r.ok ? 'Bonne réponse !' : r.answered ? 'Raté !' : 'Trop tard !'}</div>${d}<p class="muted">La bonne réponse : <b>${'ABCD'[S.q.correct]} — ${esc(good)}</b></p>${r.ok && r.ms != null ? `<p class="muted">Répondu en ${(r.ms / 1000).toFixed(1)} s</p>` : ''}${elim}${steal}`);
 }
 function renderSteal(me) {
-  const r = S.results.res[me.id];
-  if (!r || !r.ok) return center(`<h1>Attention…</h1><p>Les gagnants choisissent qui voler. Croise les doigts !</p>`);
-  if (ME.steal) { const v = S.players.find(p => p.id === ME.steal); return center(`<h1>Victime choisie</h1>${v ? av(v, 'big-av') : ''}<p>Tu voles jusqu’à 200 points à <b>${esc(v?.name)}</b>.</p>`); }
+  const f = S.players.find(p => p.id === S.results.fastest);
+  if (S.results.fastest !== me.id) return center(`<div style="font-size:90px">🥧</div><h1>${esc(f?.name || '')} prépare sa tarte…</h1><p>Croise les doigts pour ne pas être entarté !</p>`);
+  if (ME.steal !== null && ME.steal !== undefined) return center(`<h1>C’est parti !</h1>`);
+  buzz([40, 40, 40]);
   const others = S.players.filter(p => p.id !== me.id).sort((a, b) => b.score - a.score);
-  center(`<h1>Qui veux-tu voler ?</h1><div class="victims">${others.map(p => `<button data-id="${esc(p.id)}">${av(p)}<span>${esc(p.name)}</span><span>${p.score} pts</span></button>`).join('')}</div>`,
+  center(`<div style="font-size:80px">🥧</div><h1>Qui veux-tu entarter ?</h1><p class="muted">Tu lui voles jusqu’à 200 points.</p><div class="victims">${others.map(p => `<button data-id="${esc(p.id)}">${av(p)}<span>${esc(p.name)}</span><span>${p.score} pts</span></button>`).join('')}<button data-id="" style="justify-content:center">Ne pas entarter</button></div>`,
     () => app.querySelector('.victims').onclick = e => { const b = e.target.closest('button'); if (b) { buzz(40); net.send({ t: 'steal', victim: b.dataset.id }); } });
 }
 }
