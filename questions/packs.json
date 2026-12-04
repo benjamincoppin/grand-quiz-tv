@@ -24,6 +24,10 @@
     "name": "Culture générale"
   },
   {
+    "file": "series_tv.csv",
+    "name": "Séries TV"
+  },
+  {
     "file": "communaute.csv",
     "name": "Questions de la communauté"
   },
