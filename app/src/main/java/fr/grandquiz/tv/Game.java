@@ -49,7 +49,9 @@ public class Game {
     static final int BOMBS = 3, BOOM = 300;
 
     final ScheduledExecutorService ex = Executors.newSingleThreadScheduledExecutor();
-    final Store store; final Sender sender; final String phoneUrl;
+    final Store store; final Sender sender; volatile String phoneUrl;
+    volatile String hsStatus = "off", hsSsid = "", hsPass = "";
+    JSONObject hotspotJson() { try { return new JSONObject().put("status", hsStatus).put("ssid", hsSsid).put("pass", hsPass); } catch (Exception e) { return new JSONObject(); } }
     final LinkedHashMap<String, Player> players = new LinkedHashMap<>();
     final List<Object> tvs = new ArrayList<>();
 
@@ -437,6 +439,7 @@ return Arrays.asList(100, 200, 300);
         s.put("remaining", rem); s.put("counting", counting);
         if (eventLine != null) s.put("event", new JSONObject().put("line", eventLine)); else s.put("event", JSONObject.NULL);
         JSONObject st = new JSONObject(); st.put("packs", new JSONArray(setPacks)); st.put("perRound", perRound); st.put("rounds", new JSONArray(setRounds)); st.put("themeChoice", themeChoice); st.put("special", special); st.put("bonus", bonusOn); st.put("randomRounds", randomRounds);
+        s.put("hotspot", hotspotJson());
         s.put("settings", st);
         s.put("theme", theme == null ? JSONObject.NULL : theme);
         s.put("themeOptions", phase.equals("theme") && themeOptions != null ? new JSONArray(themeOptions) : JSONObject.NULL);

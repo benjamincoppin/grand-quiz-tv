@@ -1,6 +1,16 @@
 package fr.grandquiz.tv;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.Context;
+import android.content.pm.PackageManager;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.wifi.WifiManager;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
@@ -25,6 +35,7 @@ public class MainActivity extends Activity {
     static final int PORT = 8080;
     static WebServer server; static Store store;
     WebView web; TextToSpeech voice; long lastBack = 0;
+    static volatile boolean apMode = false; static Object hsReservation;
 
     static String localIP() {
         try {
@@ -34,7 +45,9 @@ public class MainActivity extends Activity {
                 for (InetAddress a : Collections.list(ni.getInetAddresses())) {
                     if (!(a instanceof Inet4Address) || a.isLoopbackAddress()) continue;
                     String n = ni.getName().toLowerCase(Locale.ROOT);
-                    if (n.startsWith("wlan") || n.startsWith("eth")) return a.getHostAddress();
+                    boolean ap = n.startsWith("ap") || n.startsWith("swlan") || n.startsWith("softap") || n.startsWith("wlan1") || n.startsWith("wifi-ap");
+                    if (apMode && (ap || a.getHostAddress().endsWith(".1"))) return a.getHostAddress();
+                    if (!apMode && (n.startsWith("wlan") || n.startsWith("eth"))) return a.getHostAddress();
                     if (fallback == null) fallback = a.getHostAddress();
                 }
             }
@@ -79,7 +92,51 @@ public class MainActivity extends Activity {
         web.postDelayed(() -> web.loadUrl("http://127.0.0.1:" + PORT + "/tv"), 300);
         web.requestFocus();
         web.postDelayed(() -> Updater.check(this, true), 6000);
+        web.postDelayed(() -> { if (!hasNetwork() && hsReservation == null) startHotspot(); }, 3500);
         new Thread(() -> { if (store.syncShared() && server != null) server.game.run(server.game::sync); }).start();
+    }
+
+    // ---------- Wi-Fi créé par la TV (point d'accès local, sans internet) ----------
+    boolean hasNetwork() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            for (Network n : cm.getAllNetworks()) { NetworkCapabilities c = cm.getNetworkCapabilities(n);
+                if (c != null && (c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || c.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET))) return true; }
+        } catch (Exception ignored) { }
+        return false;
+    }
+    void hsStatus(String st, String ssid, String pass) {
+        if (server == null) return;
+        server.game.hsStatus = st; if (ssid != null) server.game.hsSsid = ssid; if (pass != null) server.game.hsPass = pass;
+        server.setUrl("http://" + localIP() + ":" + PORT + "/");
+        server.game.run(server.game::sync);
+    }
+    String hsPermission() { return Build.VERSION.SDK_INT >= 33 ? "android.permission.NEARBY_WIFI_DEVICES" : Manifest.permission.ACCESS_FINE_LOCATION; }
+    void startHotspot() {
+        if (Build.VERSION.SDK_INT < 26) { hsStatus("unsupported", null, null); return; }
+        if (checkSelfPermission(hsPermission()) != PackageManager.PERMISSION_GRANTED) { hsStatus("asking", null, null); requestPermissions(new String[]{hsPermission()}, 77); return; }
+        try {
+            WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+            hsStatus("starting", null, null);
+            wm.startLocalOnlyHotspot(new WifiManager.LocalOnlyHotspotCallback() {
+                @Override public void onStarted(WifiManager.LocalOnlyHotspotReservation r) {
+                    hsReservation = r; apMode = true; String ssid = "", pass = "";
+                    try {
+                        if (Build.VERSION.SDK_INT >= 30) { android.net.wifi.SoftApConfiguration c = r.getSoftApConfiguration(); ssid = c.getSsid(); pass = c.getPassphrase(); }
+                        else { android.net.wifi.WifiConfiguration c = r.getWifiConfiguration(); ssid = c.SSID; pass = c.preSharedKey; }
+                    } catch (Exception ignored) { }
+                    if (ssid != null && ssid.startsWith("\"") && ssid.endsWith("\"")) ssid = ssid.substring(1, ssid.length() - 1);
+                    final String fs = ssid == null ? "" : ssid, fp = pass == null ? "" : pass;
+                    new Handler(Looper.getMainLooper()).postDelayed(() -> hsStatus("on", fs, fp), 1500);
+                }
+                @Override public void onStopped() { hsReservation = null; apMode = false; hsStatus("off", "", ""); }
+                @Override public void onFailed(int reason) { hsReservation = null; apMode = false; hsStatus("failed", "", ""); }
+            }, new Handler(Looper.getMainLooper()));
+        } catch (SecurityException e) { hsStatus("location", null, null); }
+        catch (Exception e) { hsStatus("failed", null, null); }
+    }
+    @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        if (code == 77) { if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) startHotspot(); else hsStatus("permission", null, null); }
     }
 
     void js(String code) { runOnUiThread(() -> { if (web != null) web.evaluateJavascript(code, null); }); }
@@ -95,6 +152,7 @@ public class MainActivity extends Activity {
             store.applyVoiceTo(voice); voice.speak(text, TextToSpeech.QUEUE_FLUSH, null, "tv");
         }
         @JavascriptInterface public void stopSpeak() { if (voice != null) voice.stop(); }
+        @JavascriptInterface public void startHotspot() { runOnUiThread(MainActivity.this::startHotspot); }
         @JavascriptInterface public String url() { return "http://" + localIP() + ":" + PORT + "/"; }
     }
 

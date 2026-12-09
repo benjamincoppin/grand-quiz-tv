@@ -27,7 +27,7 @@ import fi.iki.elonen.NanoWSD;
 
 /** Serveur HTTP + WebSocket du jeu (port 8080). */
 public class WebServer extends NanoWSD {
-    final AssetManager assets; final Store store; final Game game; final String url;
+    final AssetManager assets; final Store store; final Game game; volatile String url;
 
     WebServer(int port, AssetManager am, Store s, String phoneUrl) {
         super(port);
@@ -92,9 +92,12 @@ public class WebServer extends NanoWSD {
     }
     static String param(IHTTPSession s, String k) { List<String> v = s.getParameters().get(k); return v == null || v.isEmpty() ? "" : v.get(0); }
 
-    String qrSvg() throws Exception {
-        Map<EncodeHintType, Object> h = new HashMap<>(); h.put(EncodeHintType.MARGIN, 1);
-        BitMatrix m = new QRCodeWriter().encode(url, BarcodeFormat.QR_CODE, 0, 0, h);
+    void setUrl(String u) { url = u; game.phoneUrl = u; }
+    static String wifiEsc(String v) { return v == null ? "" : v.replaceAll("([\\\\;,:\"])", "\\\\$1"); }
+    String qrSvg() throws Exception { return qrSvg(url); }
+    String qrSvg(String text) throws Exception {
+        Map<EncodeHintType, Object> h = new HashMap<>(); h.put(EncodeHintType.MARGIN, 1); h.put(EncodeHintType.CHARACTER_SET, "UTF-8");
+        BitMatrix m = new QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 0, 0, h);
         int w = m.getWidth(); StringBuilder sb = new StringBuilder();
         sb.append("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 ").append(w).append(' ').append(w).append("\" shape-rendering=\"crispEdges\"><rect width=\"100%\" height=\"100%\" fill=\"#fff\"/><path fill=\"#16123a\" d=\"");
         for (int y = 0; y < w; y++) for (int x = 0; x < w; x++) if (m.get(x, y)) sb.append('M').append(x).append(' ').append(y).append("h1v1h-1z");
@@ -109,7 +112,8 @@ public class WebServer extends NanoWSD {
             if (p.equals("/tv") || p.equals("/tv/")) return asset(s, "tv/index.html");
             if (p.equals("/admin") || p.equals("/admin/")) return asset(s, "admin/index.html");
             if (p.equals("/api/qr.svg")) return newFixedLengthResponse(Response.Status.OK, "image/svg+xml", qrSvg());
-            if (p.equals("/api/info")) return json(new JSONObject().put("url", url));
+            if (p.equals("/api/wifiqr.svg")) return newFixedLengthResponse(Response.Status.OK, "image/svg+xml", qrSvg("WIFI:T:WPA;S:" + wifiEsc(game.hsSsid) + ";P:" + wifiEsc(game.hsPass) + ";;"));
+            if (p.equals("/api/info")) return json(new JSONObject().put("url", url).put("hotspot", game.hotspotJson()));
             if (p.contains("..")) return notFound();
             if (p.startsWith("/media/")) return file(s, new File(store.media, p.substring(7)));
             if (p.startsWith("/voix/")) {

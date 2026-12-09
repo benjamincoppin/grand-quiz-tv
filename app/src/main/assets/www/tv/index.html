@@ -40,8 +40,15 @@ html,body{margin:0;height:100%;background:#05031a;overflow:hidden;font-family:"B
 .sub{font-size:40px;opacity:.85}
 /* lobby */
 .lobby{display:grid;grid-template-columns:360px 1fr;gap:50px;align-items:start}
+.lobby:has(.qr.two),.lobby.two{grid-template-columns:720px 1fr;gap:36px}
 .qr{background:#fff;border-radius:28px;padding:22px;box-shadow:0 10px 0 #a99ff0}
 .qr img{width:100%;display:block}
+.qr.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.qr figure{margin:0;display:none}.qr.two figure{display:block}
+.qr figcaption{color:#16123a;font-weight:800;font-size:26px;text-align:center;margin-top:8px;line-height:1.15}
+.qr figcaption i{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#6d5dfc;color:#fff;font-style:normal;margin-right:6px}
+.qr.two #url{display:none}
+#netInfo{font-size:30px;color:#c9b8ff}
 .qr b{display:block;color:var(--ink);text-align:center;font-size:30px;margin-top:8px;word-break:break-all}
 .plist{display:flex;flex-wrap:wrap;gap:16px;align-content:flex-start}
 .pchip{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.1);border-radius:999px;padding:10px 26px 10px 10px;font-size:36px;font-weight:800;animation:pop .4s}
@@ -286,10 +293,11 @@ html.offline #stage::after{content:"Connexion au serveur…";position:absolute;i
   <section class="view" id="v-lobby">
    <div class="title">Le Grand Quiz</div>
    <div class="lobby">
-    <div class="qr"><img id="qr" alt="QR code"><b id="url"></b></div>
+    <div class="qr" id="qrbox"><figure><img id="wqr" alt="QR Wi-Fi"><figcaption><i>1</i>Wi-Fi de la TV</figcaption></figure><figure style="display:block"><img id="qr" alt="QR code"><figcaption id="cap2" hidden><i>2</i>Rejoindre la partie</figcaption></figure><b id="url"></b></div>
     <div style="display:flex;flex-direction:column;gap:24px;min-height:560px">
-     <div class="sub">Scanne le code avec ton téléphone pour jouer</div>
+     <div class="sub" id="scanTxt">Scanne le code avec ton téléphone pour jouer</div>
      <div class="sub" id="lobbyCount" style="color:var(--gold);font-weight:800"></div>
+     <div class="sub" id="netInfo"></div>
      <div class="hint" id="lobbyHint"></div>
     </div>
    </div>
@@ -506,7 +514,19 @@ window.__resumeAll = () => { Object.values(AUD).forEach(a => { if (a._wasPlaying
 // ---------- état ----------
 let S = null, prev = null, tickT = null, lastSeqRead = -1, lastEventKey = '';
 const net = Net(m => { if (m.t === 'state') { window.__TVS = m.s; render(m.s); } }, n => n.send({ t: 'tv' }));
-fetch('/api/info').then(r => r.json()).then(i => { $('url').textContent = i.url.replace(/^http:\/\//, '').replace(/\/$/, ''); $('qr').src = '/api/qr.svg?' + Date.now(); });
+function loadInfo() { fetch('/api/info').then(r => r.json()).then(i => { $('url').textContent = i.url.replace(/^http:\/\//, '').replace(/\/$/, ''); $('qr').src = '/api/qr.svg?' + Date.now(); }); }
+loadInfo();
+let lastNet = '';
+const NETMSG = { starting: '📶 Pas de Wi-Fi : la TV crée son propre réseau…', asking: '📶 Autorise la demande affichée sur la TV pour créer son Wi-Fi.', permission: '⚠️ Autorisation refusée : la TV ne peut pas créer son Wi-Fi. Utilise le partage de connexion d’un téléphone Android.', location: '⚠️ Active la localisation de la TV (Paramètres) puis relance l’appli pour créer son Wi-Fi.', failed: '⚠️ Cette TV ne peut pas créer de Wi-Fi. Utilise le partage de connexion d’un téléphone Android ou un mini-routeur.', unsupported: '⚠️ Cette TV ne peut pas créer de Wi-Fi. Utilise le partage de connexion d’un téléphone Android ou un mini-routeur.' };
+function renderNet(s) {
+  const h = s.hotspot || {}; const key = h.status + h.ssid + s.url; if (key === lastNet) return; lastNet = key;
+  const on = h.status === 'on' && h.ssid;
+  $('qrbox').classList.toggle('two', !!on); $('cap2').hidden = !on;
+  $('qrbox').parentElement.classList.toggle('two', !!on); $('scanTxt').textContent = on ? 'Scanne le code 1 pour te connecter au Wi-Fi de la TV, puis le code 2 pour jouer' : 'Scanne le code avec ton téléphone pour jouer';
+  if (on) { $('wqr').src = '/api/wifiqr.svg?' + Date.now(); $('netInfo').innerHTML = `Wi-Fi : <b>${esc(h.ssid)}</b><br>Mot de passe : <b>${esc(h.pass)}</b>`; }
+  else $('netInfo').textContent = NETMSG[h.status] || '';
+  loadInfo();
+}
 
 const RULES = {
   classique: 'Plus vous répondez vite, plus vous marquez de points.',
@@ -526,6 +546,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 function show(id) { document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id)); }
 
 function render(s) {
+  try { renderNet(s); } catch (e) { }
   prev = S; S = s;
   const ph = s.phase, changed = !prev || prev.phase !== ph || prev.seq !== s.seq || (prev.round && s.round && prev.round.qi !== s.round.qi);
   $('hostbadge').hidden = s.phase !== 'lobby';
