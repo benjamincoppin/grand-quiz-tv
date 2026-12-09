@@ -191,12 +191,20 @@ function renderJoin() {
   };
 }
 let draft = null;
+// Proposer d'ajouter le jeu à l'écran d'accueil, sauf sur le Wi-Fi créé par la TV (adresse changeante)
+function installTip() {
+  if (S.hotspot?.status === 'on' || store.get('quiz_tip') === 'no') return '';
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) return '';
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  return `<div class="card" id="tip" style="display:flex;flex-direction:row;width:100%;box-sizing:border-box;gap:12px;align-items:center;text-align:left;padding:12px 14px"><img src="/icon-192.png" alt="" style="width:48px;height:48px;border-radius:12px;flex:none"><div style="flex:1;font-size:15px"><b>Installe le jeu sur ton téléphone</b><br>${ios ? 'Dans Safari : touche <b>Partager</b> puis <b>« Sur l’écran d’accueil »</b>.' : 'Menu <b>⋮</b> du navigateur puis <b>« Ajouter à l’écran d’accueil »</b>.'} La prochaine fois, touche l’icône pour rejoindre la partie.</div><button id="tipx" style="background:none;border:0;color:#fff;font-size:22px;padding:6px" aria-label="Fermer">✕</button></div>`;
+}
+document.addEventListener('click', e => { if (e.target.id === 'tipx') { store.set('quiz_tip', 'no'); $('tip')?.remove(); } });
 function renderLobby(me) {
   view = 'lobby'; lastKey = '';
   const st = S.settings;
   if (!ME.isHost) {
     draft = null;
-    return center(`${bigAv(me, 'joie') || av(me, 'big-av')}<h1>C’est bon, ${esc(me.name)} !</h1><p>Tu es dans la partie. Regarde la TV : l’animateur va bientôt lancer le jeu.</p><p class="muted">${S.players.length} joueur${S.players.length > 1 ? 's' : ''} connecté${S.players.length > 1 ? 's' : ''}</p><button class="btn ghost" id="lv" style="max-width:260px">Changer de nom</button>`, () => $('lv').onclick = () => { net.send({ t: 'leave' }); myId = null; store.set('quiz_id', ''); joined = false; view = ''; renderJoin(); });
+    return center(`${installTip()}${bigAv(me, 'joie') || av(me, 'big-av')}<h1>C’est bon, ${esc(me.name)} !</h1><p>Tu es dans la partie. Regarde la TV : l’animateur va bientôt lancer le jeu.</p><p class="muted">${S.players.length} joueur${S.players.length > 1 ? 's' : ''} connecté${S.players.length > 1 ? 's' : ''}</p><button class="btn ghost" id="lv" style="max-width:260px">Changer de nom</button>`, () => $('lv').onclick = () => { net.send({ t: 'leave' }); myId = null; store.set('quiz_id', ''); joined = false; view = ''; renderJoin(); });
   }
   if (!draft) draft = { packs: st.packs.slice(), rounds: st.rounds.slice(0, 5), perRound: st.perRound, themeChoice: st.themeChoice !== false, special: st.special || '', bonus: !!st.bonus, randomRounds: !!st.randomRounds };
   while (draft.rounds.length < 5) draft.rounds.push(['classique', 'mise', 'voleur', 'ecrit', 'finale'][draft.rounds.length]);
@@ -204,7 +212,7 @@ function renderLobby(me) {
   const specials = S.packs.filter(p => p.special && !p.mode), normals = S.packs.filter(p => !p.special && !p.mode);
   if (draft.special && !specials.some(p => p.id === draft.special)) draft.special = '';
   const RN = { classique: 'Classique', mise: 'La mise', voleur: 'L’entartage', elimination: 'Éliminatoire', multi: 'Choix multiples', ecrit: 'Réponse libre', bombe: 'La bombe à retardement', ordre: 'Dans l’ordre', proche: 'Au plus proche', finale: 'Finale : l’échelle' };
-  app.innerHTML = `<div id="hostset" style="display:flex;flex-direction:column;gap:14px">
+  app.innerHTML = `<div id="hostset" style="display:flex;flex-direction:column;gap:14px">${installTip()}
    <h1>Tu es l’animateur ★</h1><p class="muted" id="np"></p>
    ${specials.length ? `<div class="card"><h2>Mode de jeu</h2><div id="sp"><label class="check"><input type="radio" name="sp" value="" ${!draft.special ? 'checked' : ''}> Partie classique (tous les thèmes)</label>${specials.map(p => `<label class="check"><input type="radio" name="sp" value="${esc(p.id)}" ${draft.special === p.id ? 'checked' : ''}> ★ ${esc(p.name)} <span class="muted">(${p.n})</span></label>`).join('')}</div><p class="muted" id="spInfo"></p></div>` : ''}
    <div class="card" id="pkCard"><h2>Questions</h2><div id="pk">${normals.length ? normals.map(p => `<label class="check"><input type="checkbox" value="${esc(p.id)}" ${!draft.packs.length || draft.packs.includes(p.id) ? 'checked' : ''}> ${esc(p.name)} <span class="muted">(${p.n})</span></label>`).join('') : '<p class="muted">Aucune question : ajoute-les dans l’éditeur.</p>'}</div></div>
