@@ -90,6 +90,24 @@ input[type=text]:focus{border-color:var(--gold)}
 .unit{text-align:center;font-weight:800;font-size:20px;color:var(--gold)}
 .bombbig{font-size:120px;text-align:center;animation:bshk .25s linear infinite}
 @keyframes bshk{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.inst{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9;display:flex;align-items:center;gap:12px;background:#fff;color:#16123a;border-radius:20px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:instin .5s cubic-bezier(.3,1.4,.5,1)}
+@keyframes instin{from{transform:translateY(140%)}}
+.inst img{width:46px;height:46px;border-radius:12px;flex:none}
+.inst .it{flex:1;display:flex;flex-direction:column;font-size:14px;line-height:1.25}.inst .it b{font-size:16px}
+.inst .ib{background:#6d5dfc;color:#fff;border:0;border-radius:14px;padding:12px 16px;font:inherit;font-weight:800;font-size:16px}
+.inst .ix{background:none;border:0;color:#7a74a8;font-size:20px;padding:4px}
+.inst.ios{bottom:calc(64px + env(safe-area-inset-bottom))}
+.arrow{position:fixed;z-index:10;font-size:64px;color:#ffc53d;text-shadow:0 3px 8px rgba(0,0,0,.6);pointer-events:none}
+.inst .arrow.center{left:50%;bottom:calc(6px + env(safe-area-inset-bottom));transform:translateX(-50%);animation:bdown 1s ease-in-out infinite}
+.inst .arrow.right{right:18px;bottom:calc(6px + env(safe-area-inset-bottom));animation:bdown2 1s ease-in-out infinite}
+.inst .arrow.up{right:70px;top:calc(6px + env(safe-area-inset-top));animation:bup 1s ease-in-out infinite}
+@keyframes bdown{50%{transform:translate(-50%,10px)}}@keyframes bdown2{50%{transform:translateY(10px)}}@keyframes bup{50%{transform:translateY(-10px)}}
+.instguide{position:fixed;inset:0;z-index:11;background:rgba(9,5,48,.88);display:flex;align-items:center;justify-content:center;padding:24px}
+.instguide .box{background:#fff;color:#16123a;border-radius:22px;padding:22px;text-align:center;max-width:340px}
+.instguide .box img{width:64px;height:64px;border-radius:16px}.instguide .box p{text-align:left;margin:10px 0}
+.instguide .arrow.up.right{right:12px;top:calc(4px + env(safe-area-inset-top));animation:bup 1s ease-in-out infinite}
+body.hasinst #app{padding-bottom:110px}
+body.hasinst.ios #app{padding-bottom:170px}
 .toast{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 60px);z-index:9;background:#a855f7;border-radius:16px;padding:12px 16px;font-weight:800;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.4);animation:tin .35s cubic-bezier(.3,1.5,.5,1)}
 @keyframes tin{from{transform:translateY(-30px) scale(.8);opacity:0}}
 .pick{position:fixed;inset:0;z-index:10;background:rgba(9,5,48,.92);display:flex;flex-direction:column;gap:12px;padding:24px 16px;justify-content:center}
@@ -136,6 +154,7 @@ const meP = () => S && S.players.find(p => p.id === myId);
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) { } };
 
 function render() {
+  try { syncInstall(); } catch (e) { }
   const me = meP();
   if (!me || !joined) return renderJoin();
   $('hdr').hidden = false;
@@ -191,14 +210,42 @@ function renderJoin() {
   };
 }
 let draft = null;
-// Proposer d'ajouter le jeu à l'écran d'accueil, sauf sur le Wi-Fi créé par la TV (adresse changeante)
-function installTip() {
-  if (S.hotspot?.status === 'on' || store.get('quiz_tip') === 'no') return '';
-  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) return '';
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
-  return `<div class="card" id="tip" style="display:flex;flex-direction:row;width:100%;box-sizing:border-box;gap:12px;align-items:center;text-align:left;padding:12px 14px"><img src="/icon-192.png" alt="" style="width:48px;height:48px;border-radius:12px;flex:none"><div style="flex:1;font-size:15px"><b>Installe le jeu sur ton téléphone</b><br>${ios ? 'Dans Safari : touche <b>Partager</b> puis <b>« Sur l’écran d’accueil »</b>.' : 'Menu <b>⋮</b> du navigateur puis <b>« Ajouter à l’écran d’accueil »</b>.'} La prochaine fois, touche l’icône pour rejoindre la partie.</div><button id="tipx" style="background:none;border:0;color:#fff;font-size:22px;padding:6px" aria-label="Fermer">✕</button></div>`;
+// ---------- installation sur l'écran d'accueil (hors Wi-Fi créé par la TV) ----------
+let deferredInstall = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; });
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IPAD = /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IOSV = +((navigator.userAgent.match(/OS (\d+)_/) || [])[1] || 0);
+function canTip() {
+  if (!S || S.hotspot?.status === 'on' || store.get('quiz_tip') === 'no') return false;
+  return !(matchMedia('(display-mode: standalone)').matches || navigator.standalone);
 }
-document.addEventListener('click', e => { if (e.target.id === 'tipx') { store.set('quiz_tip', 'no'); $('tip')?.remove(); } });
+function installTip() { return ''; }
+function syncInstall() {
+  let b = $('inst'); const want = canTip() && S.phase === 'lobby' && joined;
+  if (!want) { if (b) { b.remove(); document.body.classList.remove('hasinst'); } return; }
+  if (b) return;
+  b = document.createElement('div'); b.id = 'inst'; document.body.classList.add('hasinst'); document.body.classList.toggle('ios', IOS);
+  if (IOS) {
+    const newSafari = IOSV >= 26;
+    b.className = 'inst ios';
+    b.innerHTML = `<img src="/icon-192.png" alt=""><div class="it"><b>Installe le jeu sur ton iPhone</b><span>${IPAD ? 'Touche <b>Partager</b> en haut' : newSafari ? 'Touche <b>⋯</b> en bas à droite, puis <b>Partager</b>' : 'Touche <b>Partager</b> en bas'}, puis <b>« Sur l’écran d’accueil »</b>.</span></div><button class="ix" aria-label="Fermer">✕</button>
+      <div class="arrow ${IPAD ? 'up' : newSafari ? 'right' : 'center'}">${IPAD ? '⬆' : '⬇'}</div>`;
+  } else {
+    b.className = 'inst and';
+    b.innerHTML = `<img src="/icon-192.png" alt=""><div class="it"><b>Le Grand Quiz</b><span>Ajoute le jeu à ton écran d’accueil</span></div><button class="ib">Installer</button><button class="ix" aria-label="Fermer">✕</button>`;
+    b.querySelector('.ib').onclick = async () => {
+      if (deferredInstall) { deferredInstall.prompt(); const r = await deferredInstall.userChoice; deferredInstall = null; if (r.outcome === 'accepted') { store.set('quiz_tip', 'no'); syncInstall(); } return; }
+      // Chrome n'autorise l'installation en un clic que pour les sites sécurisés : on guide vers le menu ⋮
+      const g = document.createElement('div'); g.className = 'instguide';
+      g.innerHTML = `<div class="arrow up right">⬆</div><div class="box"><img src="/icon-192.png" alt=""><h2>Plus qu’une étape !</h2><p>1. Touche le menu <b>⋮</b> en haut à droite du navigateur</p><p>2. Choisis <b>« Ajouter à l’écran d’accueil »</b> (ou « Installer l’application »)</p><button class="btn">J’ai compris</button></div>`;
+      g.onclick = e => { if (e.target.tagName === 'BUTTON' || e.target === g) g.remove(); };
+      document.body.appendChild(g);
+    };
+  }
+  b.querySelector('.ix').onclick = () => { store.set('quiz_tip', 'no'); syncInstall(); };
+  document.body.appendChild(b);
+}
 function renderLobby(me) {
   view = 'lobby'; lastKey = '';
   const st = S.settings;
