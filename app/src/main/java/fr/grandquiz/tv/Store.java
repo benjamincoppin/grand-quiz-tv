@@ -73,8 +73,9 @@ public class Store {
             String csv; try { csv = loader.apply(file); } catch (Exception ex) { continue; }
             if (csv == null) continue;
             JSONArray qs = new JSONArray();
-            for (JSONObject q : parseCSV(csv)) { q.put("id", "gh" + md5(q.optString("text"))); qs.put(q); }
-            out.put(new JSONObject().put("id", "gh-" + file.replace(".csv", "")).put("name", e.optString("name", file)).put("shared", true).put("special", e.optBoolean("special")).put("questions", qs));
+            String mode = e.optString("mode", "");
+            for (JSONObject q : parseCSV(csv, mode)) { q.put("id", "gh" + md5(q.optString("text"))); qs.put(q); }
+            out.put(new JSONObject().put("id", "gh-" + file.replace(".csv", "")).put("name", e.optString("name", file)).put("shared", true).put("special", e.optBoolean("special")).put("mode", mode).put("questions", qs));
         }
         return out;
     }
@@ -128,6 +129,7 @@ public class Store {
             o.put("time", Math.min(60, Math.max(5, q.optInt("time", 15))));
             o.put("theme", q.optString("theme", "").trim());
             for (String k : new String[]{"image", "audio", "tts", "ttsHash"}) o.put(k, q.optString(k, ""));
+            if (q.optJSONArray("correctSet") != null) o.put("correctSet", q.optJSONArray("correctSet"));
         } catch (Exception ignored) { }
         return o;
     }
@@ -147,7 +149,10 @@ public class Store {
         }
         return sb.toString();
     }
-    static List<JSONObject> parseCSV(String txt) {
+    static List<JSONObject> parseCSV(String txt) { return parseCSV(txt, ""); }
+    /** mode : "" (QCM), "multi" (bonne = plusieurs lettres, ex. AC), "ordre" (réponses dans le bon ordre),
+     *  "ecrit" (réponse puis variantes), "proche" (nombre puis unité), "bombe" (QCM rapide). */
+    static List<JSONObject> parseCSV(String txt, String mode) {
         if (txt.startsWith("﻿")) txt = txt.substring(1);
         String first = txt.split("\n", 2)[0];
         char sep = first.replaceAll("[^;]", "").length() >= first.replaceAll("[^,]", "").length() ? ';' : ',';
@@ -170,7 +175,8 @@ public class Store {
                 JSONArray a = new JSONArray(); for (int k = 1; k <= 4; k++) a.put(r.get(k)); o.put("answers", a);
                 String l = r.get(5).trim().toUpperCase(Locale.ROOT); int c = "ABCD".indexOf(l);
                 if (c < 0) { try { c = Integer.parseInt(l) - 1; } catch (Exception e) { c = 0; } }
-                o.put("correct", c);
+                o.put("correct", Math.max(0, c));
+                if (mode.equals("multi")) { JSONArray cs = new JSONArray(); for (char ch : l.toCharArray()) { int k = "ABCD".indexOf(ch); if (k >= 0) cs.put(k); } o.put("correctSet", cs); if (cs.length() > 0) o.put("correct", cs.optString(0).isEmpty() ? 0 : Integer.parseInt(cs.optString(0))); }
                 o.put("difficulty", r.size() > 6 ? parseInt(r.get(6), 1) : 1);
                 o.put("time", r.size() > 7 ? parseInt(r.get(7), 15) : 15);
                 o.put("theme", r.size() > 8 ? r.get(8) : "");

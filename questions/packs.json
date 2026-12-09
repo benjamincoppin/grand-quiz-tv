@@ -55,5 +55,30 @@
     "file": "disney.csv",
     "name": "Films Disney",
     "special": true
+  },
+  {
+    "file": "choix_multiples.csv",
+    "name": "Choix multiples",
+    "mode": "multi"
+  },
+  {
+    "file": "reponse_libre.csv",
+    "name": "Réponse libre",
+    "mode": "ecrit"
+  },
+  {
+    "file": "dans_l_ordre.csv",
+    "name": "Dans l'ordre",
+    "mode": "ordre"
+  },
+  {
+    "file": "au_plus_proche.csv",
+    "name": "Au plus proche",
+    "mode": "proche"
+  },
+  {
+    "file": "bombe.csv",
+    "name": "Bombe à retardement",
+    "mode": "bombe"
   }
 ]

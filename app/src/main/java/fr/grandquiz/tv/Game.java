@@ -28,6 +28,11 @@ public class Game {
         ROUNDS.put("mise", new String[]{"La mise", "m2"});
         ROUNDS.put("voleur", new String[]{"L'entartage", "x1"});
         ROUNDS.put("elimination", new String[]{"Éliminatoire", "m6"});
+        ROUNDS.put("multi", new String[]{"Choix multiples", "y1"});
+        ROUNDS.put("ecrit", new String[]{"Réponse libre", "y2"});
+        ROUNDS.put("bombe", new String[]{"La bombe à retardement", "y3"});
+        ROUNDS.put("ordre", new String[]{"Dans l'ordre", "y4"});
+        ROUNDS.put("proche", new String[]{"Au plus proche", "y5"});
         ROUNDS.put("finale", new String[]{"La grande finale", "x5"});
     }
     static final int STEAL = 200, F_BONUS = 200, F_GOOD = 80, F_BAD = 80, F_TIME = 10, F_SOLO = 15;
@@ -38,8 +43,10 @@ public class Game {
         String id, name, color, avatar; long joined; int score, fp, streak, best, correctCount, bet; boolean connected, eliminated, spectator; Object ws;
         double level; boolean out, usedItem, foire; int outOrder; List<String> items = new ArrayList<>();
     }
-    static class Ans { int choice; long ms; Ans(int c, long m) { choice = c; ms = m; } }
-    static class Res { boolean ok, answered; int choice, delta; Long ms; }
+    static class Ans { int choice, mask; long ms; String text = ""; double num; int[] ord; Ans(int c, long m) { choice = c; ms = m; } }
+    static class Res { boolean ok, answered; int choice, delta; Long ms; String given; }
+    static final List<String> MODES = Arrays.asList("multi", "ecrit", "bombe", "ordre", "proche");
+    static final int BOMBS = 3, BOOM = 300;
 
     final ScheduledExecutorService ex = Executors.newSingleThreadScheduledExecutor();
     final Store store; final Sender sender; final String phoneUrl;
@@ -48,7 +55,9 @@ public class Game {
 
     // état
     String phase = "lobby"; List<String> setPacks = new ArrayList<>(); int perRound = 5;
-    List<String> setRounds = new ArrayList<>(Arrays.asList("classique", "mise", "voleur", "elimination", "finale")); boolean themeChoice = true, bonusOn = false; String special = "";
+    List<String> setRounds = new ArrayList<>(Arrays.asList("classique", "mise", "voleur", "elimination", "finale")); boolean themeChoice = true, bonusOn = false, randomRounds = false; String special = "";
+    Map<String, List<JSONObject>> mpool = new HashMap<>(); int qmask; int[] qperm; double qnum; String qunit = ""; List<String> qvars = new ArrayList<>();
+    String holder, loser, lastId; int lastOk; long bombStart, bombLen; int passes;
     List<String> rounds = new ArrayList<>(); int ri = -1, qi = -1, seq = 0; List<JSONObject> pool = new ArrayList<>();
     JSONObject qsrc; List<String> qanswers; int qcorrect, qtime; long qtotal; LinkedHashMap<String, Ans> ans = new LinkedHashMap<>(); LinkedHashMap<String, String> steals = new LinkedHashMap<>();
     boolean hasQ = false, counting = false; long t0 = 0, tc = 0, deadline = 0; ScheduledFuture<?> timer, drainT;
@@ -74,6 +83,7 @@ public class Game {
 
     // ---------- déroulement ----------
     void startGame() {
+        mpool = new HashMap<>();
         List<JSONObject> all = new ArrayList<>(); java.util.Set<String> seen = new java.util.HashSet<>();
         JSONArray packs = store.packs;
         for (int i = 0; i < packs.length(); i++) {
@@ -81,7 +91,11 @@ public class Game {
             // thème spécial : seules ses questions ; sinon les packs spéciaux sont exclus
             if (!special.isEmpty()) { if (!(p.optBoolean("special") && p.optString("id").equals(special))) continue; }
             else { if (p.optBoolean("special")) continue; if (!setPacks.isEmpty() && !setPacks.contains(p.optString("id"))) continue; }
-            JSONArray qs = p.optJSONArray("questions");
+            JSONArray qs = p.optJSONArray("questions"); String mode = p.optString("mode", "");
+            if (!mode.isEmpty()) { if (!special.isEmpty() || !MODES.contains(mode)) continue;
+                List<JSONObject> ml = mpool.computeIfAbsent(mode, k -> new ArrayList<>());
+                for (int k = 0; qs != null && k < qs.length(); k++) { JSONObject q = qs.optJSONObject(k); if (!q.optString("text").isEmpty() && !q.optJSONArray("answers").optString(0).isEmpty()) ml.add(q); }
+                continue; }
             for (int k = 0; qs != null && k < qs.length(); k++) {
                 JSONObject q = qs.optJSONObject(k); boolean ok = !q.optString("text").isEmpty();
                 for (int a = 0; a < 4; a++) if (q.optJSONArray("answers").optString(a).isEmpty()) ok = false;
@@ -92,7 +106,12 @@ public class Game {
         }
         if (all.isEmpty() || active().isEmpty()) return;
         Collections.shuffle(all); pool = all;
-        rounds = new ArrayList<>(); for (String r : setRounds) if (ROUNDS.containsKey(r)) rounds.add(r);
+        for (List<JSONObject> l : mpool.values()) Collections.shuffle(l);
+        rounds = new ArrayList<>();
+        if (randomRounds) {
+            List<String> c = new ArrayList<>(); for (String r : ROUNDS.keySet()) if (!r.equals("finale") && (!MODES.contains(r) || !mpool.getOrDefault(r, new ArrayList<>()).isEmpty())) c.add(r);
+            Collections.shuffle(c); rounds.addAll(c.subList(0, Math.min(4, c.size()))); rounds.add("finale");
+        } else for (String r : setRounds) if (ROUNDS.containsKey(r)) rounds.add(MODES.contains(r) && mpool.getOrDefault(r, new ArrayList<>()).size() < 3 ? "classique" : r);
         if (rounds.isEmpty()) rounds.add("classique");
         for (Player p : active()) { p.score = 0; p.fp = 0; p.streak = 0; p.best = 0; p.correctCount = 0; p.out = false; p.level = 0; p.items.clear(); }
         podiumOrder = null; outCount = 0;
@@ -117,7 +136,7 @@ public class Game {
     }
     void startTheme() {
         List<String> th = themesAvailable();
-        if (!themeChoice || !special.isEmpty() || roundType().equals("finale") || th.size() < 2) { nextQuestion(); return; }
+        if (!themeChoice || !special.isEmpty() || roundType().equals("finale") || MODES.contains(roundType()) || th.size() < 2) { nextQuestion(); return; }
         List<Player> c = connected(); if (c.isEmpty()) { nextQuestion(); return; }
         int low = Integer.MAX_VALUE; for (Player p : c) low = Math.min(low, p.score);
         List<Player> cand = new ArrayList<>(); for (Player p : c) if (p.score == low) cand.add(p);
@@ -130,7 +149,9 @@ public class Game {
         theme = t; phase = "themeChosen"; eventLine = "m8";
         after(5500, this::nextQuestion); sync();
     }
+    List<JSONObject> curPool() { String t = roundType(); return MODES.contains(t) ? mpool.getOrDefault(t, new ArrayList<>()) : pool; }
     JSONObject takeQuestion() {
+        if (MODES.contains(roundType())) return curPool().remove(0);
         int idx = 0;
         if (theme != null) for (int i = 0; i < pool.size(); i++) if (pool.get(i).optString("theme").equals(theme)) { idx = i; break; }
         return pool.remove(idx);
@@ -140,10 +161,11 @@ public class Game {
         String t = roundType();
         int alive = 0; for (Player p : active()) if (!p.eliminated) alive++;
         if (t.equals("finale")) { int al = alive().size(); boolean solo = active().size() == 1; if (pool.isEmpty() || al == 0 || (!solo && al <= 1) || (solo && qi >= F_SOLO) || qi >= 60) { finaleEnd(); return; } }
-        else if (qi >= roundLen() || pool.isEmpty() || (t.equals("elimination") && qi > 0 && alive <= 1 && active().size() > 1)) { roundEnd(); return; }
-        qsrc = takeQuestion(); hasQ = true;
-        qanswers = new ArrayList<>(); for (int i = 0; i < 4; i++) qanswers.add(qsrc.optJSONArray("answers").optString(i));
-        qcorrect = qsrc.optInt("correct"); qtime = qsrc.optInt("time", 15); ans = new LinkedHashMap<>(); steals = new LinkedHashMap<>();
+        else if (t.equals("bombe")) { if (qi >= BOMBS || curPool().isEmpty() || active().isEmpty()) { roundEnd(); return; } }
+        else if (qi >= roundLen() || curPool().isEmpty() || (t.equals("elimination") && qi > 0 && alive <= 1 && active().size() > 1)) { roundEnd(); return; }
+        if (t.equals("bombe")) { startBomb(); return; }
+        loadQ(takeQuestion());
+        steals = new LinkedHashMap<>();
         for (Player p : active()) { p.bet = 0; p.usedItem = false; p.foire = false; }
         fx = new HashMap<>(); itemLog = new ArrayList<>();
         if (t.equals("mise")) {
@@ -152,6 +174,79 @@ public class Game {
             after(12000, this::readQuestion); sync();
         } else if (t.equals("finale")) finaleQuestion();
         else readQuestion();
+    }
+    /** Prépare la question courante selon le type de manche. */
+    void loadQ(JSONObject src) {
+        qsrc = src; hasQ = true; String t = roundType();
+        List<String> raw = new ArrayList<>(); for (int i = 0; i < 4; i++) raw.add(qsrc.optJSONArray("answers").optString(i));
+        qcorrect = qsrc.optInt("correct"); qtime = qsrc.optInt("time", 15); ans = new LinkedHashMap<>(); qmask = 0; qperm = null; qvars = new ArrayList<>(); qunit = ""; qnum = 0;
+        qanswers = raw;
+        if (t.equals("multi")) { JSONArray cs = qsrc.optJSONArray("correctSet"); if (cs != null) for (int i = 0; i < cs.length(); i++) qmask |= 1 << Integer.parseInt(cs.optString(i)); if (qmask == 0) qmask = 1 << qcorrect; qtime = Math.max(qtime, 20); }
+        else if (t.equals("ordre")) { List<Integer> idx = new ArrayList<>(Arrays.asList(0, 1, 2, 3)); Collections.shuffle(idx); qperm = new int[4]; qanswers = new ArrayList<>(); for (int d = 0; d < 4; d++) { qanswers.add(raw.get(idx.get(d))); qperm[d] = idx.get(d); } qtime = Math.max(qtime, 25); }
+        else if (t.equals("ecrit")) { for (String v : raw) if (!v.trim().isEmpty()) qvars.add(v.trim()); qanswers = Arrays.asList("", "", "", ""); qtime = Math.max(qtime, 25); }
+        else if (t.equals("proche")) { try { qnum = Double.parseDouble(raw.get(0).replace(',', '.').replace(" ", "")); } catch (Exception e) { qnum = 0; } qunit = raw.get(1); qanswers = Arrays.asList("", "", "", ""); qtime = Math.max(qtime, 20); }
+    }
+    // ---------- réponse libre : tolérance aux fautes ----------
+    static final java.util.Set<String> ARTS = new java.util.HashSet<>(Arrays.asList("le", "la", "les", "l", "un", "une", "des", "du", "de", "d", "the", "a", "au", "aux"));
+    static String normTxt(String s) {
+        String n = java.text.Normalizer.normalize(s.toLowerCase(java.util.Locale.ROOT).replace("œ", "oe").replace("æ", "ae"), java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "").replaceAll("[^a-z0-9]+", " ").trim();
+        String[] w = n.split(" "); int i = 0; while (i < w.length - 1 && ARTS.contains(w[i])) i++;
+        StringBuilder b = new StringBuilder(); for (; i < w.length; i++) b.append(w[i]); return b.toString();
+    }
+    static int lev(String a, String b) {
+        int n = a.length(), m = b.length(); int[][] d = new int[n + 1][m + 1];
+        for (int i = 0; i <= n; i++) d[i][0] = i; for (int j = 0; j <= m; j++) d[0][j] = j;
+        for (int i = 1; i <= n; i++) for (int j = 1; j <= m; j++) {
+            int c = a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1; d[i][j] = Math.min(Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1), d[i - 1][j - 1] + c);
+            if (i > 1 && j > 1 && a.charAt(i - 1) == b.charAt(j - 2) && a.charAt(i - 2) == b.charAt(j - 1)) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+        }
+        return d[n][m];
+    }
+    static boolean fuzzy(String given, List<String> vars) {
+        String g = normTxt(given); if (g.isEmpty()) return false;
+        for (String v : vars) {
+            String t = normTxt(v); if (t.isEmpty()) continue;
+            if (g.equals(t)) return true;
+            if (t.matches("[0-9]+")) continue;
+            int L = t.length(), tol = L <= 3 ? 0 : L <= 5 ? 1 : L <= 10 ? 2 : 3;
+            if (lev(g, t) <= tol) return true;
+            if (L >= 5 && g.length() <= L + 10 && (g.startsWith(t) || g.endsWith(t))) return true;
+        }
+        return false;
+    }
+    boolean isOk(Ans a) {
+        if (a == null) return false; String t = roundType();
+        if (t.equals("multi")) return a.mask == qmask;
+        if (t.equals("ordre")) { if (a.ord == null || a.ord.length != 4) return false; for (int k = 0; k < 4; k++) if (a.ord[k] < 0 || a.ord[k] > 3 || qperm[a.ord[k]] != k) return false; return true; }
+        if (t.equals("ecrit")) return fuzzy(a.text, qvars);
+        if (t.equals("proche")) return false;
+        return a.choice == qcorrect;
+    }
+    static String fmtNum(double v) { if (v == Math.rint(v) && Math.abs(v) < 1e15) { String s = String.format(java.util.Locale.FRANCE, "%,d", (long) v); return s.replace('\u202f', ' ').replace('\u00a0', ' '); } return String.format(java.util.Locale.FRANCE, "%,.2f", v).replaceAll("0+$", "").replaceAll(",$", "").replace('\u202f', ' ').replace('\u00a0', ' '); }
+    // ---------- la bombe à retardement ----------
+    List<Player> ring() { List<Player> l = new ArrayList<>(); for (Player p : active()) if (p.connected || active().size() == 1) l.add(p); l.sort((a, b) -> Long.compare(a.joined, b.joined)); return l; }
+    String nextOf(String id) { List<Player> l = ring(); if (l.isEmpty()) return id; for (int i = 0; i < l.size(); i++) if (l.get(i).id.equals(id)) return l.get((i + 1) % l.size()).id; return l.get(0).id; }
+    void startBomb() {
+        List<Player> l = ring(); if (l.isEmpty()) { roundEnd(); return; }
+        holder = qi == 0 ? pick(l).id : nextOf(loser == null ? l.get(0).id : loser); loser = null; lastId = null; lastOk = 0; passes = 0;
+        bombStart = System.currentTimeMillis(); bombLen = 22000 + R.nextInt(20000);
+        loadQ(takeQuestion()); phase = "bomb"; seq++; counting = true; tc = System.currentTimeMillis(); eventLine = qi == 0 ? null : "y7";
+        after(bombLen, this::explode); sync();
+    }
+    void bombAnswer(Player p, int choice) {
+        if (!phase.equals("bomb") || !p.id.equals(holder) || ans.containsKey(p.id)) return;
+        boolean ok = choice == qcorrect; ans.put(p.id, new Ans(choice, 0)); lastId = p.id; lastOk = ok ? 1 : 2;
+        if (ok) { p.score += active().size() == 1 ? 100 : 50; p.correctCount++; passes++; }
+        final int s = seq; final String h = holder;
+        ex.schedule(() -> { try { if (s != seq || !phase.equals("bomb")) return; if (curPool().isEmpty()) { explode(); return; }
+            seq++; if (ok) holder = nextOf(h); loadQ(takeQuestion()); tc = System.currentTimeMillis(); sync(); } catch (Exception e) { e.printStackTrace(); } }, ok ? 900 : 1300, TimeUnit.MILLISECONDS);
+        sync();
+    }
+    void explode() {
+        if (!phase.equals("bomb")) return;
+        loser = holder; Player lp = players.get(loser); int pen = active().size() == 1 ? 200 : BOOM;
+        results = new LinkedHashMap<>(); if (lp != null) { lp.score -= pen; Res r = new Res(); r.delta = -pen; r.choice = -1; results.put(lp.id, r); }
+        phase = "boom"; hasQ = false; eventLine = "y6"; after(5500, this::nextQuestion); sync();
     }
     List<Integer> betOptions(Player p) {
 return Arrays.asList(100, 200, 300);
@@ -169,9 +264,17 @@ return Arrays.asList(100, 200, 300);
         if (allAnswered()) { after(800, this::reveal); sync(); return; }
         after(qtime * 1000L + 500, this::reveal); sync();
     }
-    void onAnswer(Player p, int choice) {
-        if (!phase.equals("answer") || !counting || !canAnswer(p) || ans.containsKey(p.id) || choice < 0 || choice > 3) return;
-        ans.put(p.id, new Ans(choice, System.currentTimeMillis() - tc));
+    void onAnswer(Player p, JSONObject m) {
+        int choice = m.optInt("choice", -1);
+        if (phase.equals("bomb")) { if (choice >= 0 && choice <= 3) bombAnswer(p, choice); return; }
+        if (!phase.equals("answer") || !counting || !canAnswer(p) || ans.containsKey(p.id)) return;
+        String t = isFinale() ? "finale" : roundType(); Ans an = new Ans(choice, System.currentTimeMillis() - tc);
+        if (t.equals("multi")) { an.mask = m.optInt("mask", 0) & 15; if (an.mask == 0) return; }
+        else if (t.equals("ordre")) { JSONArray o = m.optJSONArray("order"); if (o == null || o.length() != 4) return; an.ord = new int[4]; for (int k = 0; k < 4; k++) an.ord[k] = Integer.parseInt(o.optString(k)); }
+        else if (t.equals("ecrit")) { an.text = m.optString("text").trim(); if (an.text.isEmpty()) return; if (an.text.length() > 60) an.text = an.text.substring(0, 60); }
+        else if (t.equals("proche")) { try { an.num = Double.parseDouble(m.optString("num").replace(',', '.').replace(" ", "")); } catch (Exception e) { return; } }
+        else if (choice < 0 || choice > 3) return;
+        ans.put(p.id, an);
         if (isFinale()) { finaleAnswer(p, choice); return; }
         if (counting && allAnswered()) after(600, this::reveal);
         sync();
@@ -180,11 +283,26 @@ return Arrays.asList(100, 200, 300);
         if (!phase.equals("answer")) return;
         String t = roundType(); long total = qtotal > 0 ? qtotal : qtime * 1000L;
         List<Player> elig = new ArrayList<>(); for (Player p : active()) if (canAnswer(p)) elig.add(p);
-        List<Player> right = new ArrayList<>(); for (Player p : elig) { Ans a = ans.get(p.id); if (a != null && a.choice == qcorrect) right.add(p); }
-        right.sort((a, b) -> Long.compare(ans.get(a.id).ms, ans.get(b.id).ms));
+        List<Player> right = new ArrayList<>(); for (Player p : elig) { Ans a = ans.get(p.id); if (isOk(a)) right.add(p); }
+        // au plus proche : classement par écart
+        Map<String, Integer> prox = new HashMap<>();
+        if (t.equals("proche")) {
+            List<Player> an = new ArrayList<>(); for (Player p : elig) if (ans.containsKey(p.id)) an.add(p);
+            an.sort((a, b) -> Double.compare(Math.abs(ans.get(a.id).num - qnum), Math.abs(ans.get(b.id).num - qnum)));
+            double ref = Math.max(1e-9, Math.abs(qnum)); boolean solo = active().size() == 1; right.clear();
+            for (int i = 0; i < an.size(); i++) {
+                Player p = an.get(i); double err = Math.abs(ans.get(p.id).num - qnum), rel = err / ref; int rank = i; while (rank > 0 && Math.abs(ans.get(an.get(rank - 1).id).num - qnum) == err) rank--;
+                int d = solo ? (rel <= .02 ? 400 : rel <= .1 ? 250 : rel <= .25 ? 100 : 0) : (rank == 0 ? 300 : rank == 1 ? 200 : rank == 2 ? 100 : 0);
+                if (!solo && rel > 1) d = 0; if (rel <= .005) d += 200;
+                prox.put(p.id, d); if (d > 0 && (rank == 0 || rel <= .1)) right.add(p);
+            }
+        }
+        if (!t.equals("proche")) right.sort((a, b) -> Long.compare(ans.get(a.id).ms, ans.get(b.id).ms));
         results = new LinkedHashMap<>();
         for (Player p : elig) {
-            Ans a = ans.get(p.id); boolean ok = a != null && a.choice == qcorrect; int d = 0;
+            Ans a = ans.get(p.id); boolean ok = t.equals("proche") ? right.contains(p) : isOk(a); int d = 0;
+            if (t.equals("proche")) d = prox.getOrDefault(p.id, 0);
+            if (t.equals("multi") || t.equals("ordre") || t.equals("ecrit")) d = ok ? 100 + (int) Math.round(400.0 * Math.max(0, total - a.ms) / total) : 0;
             if (t.equals("classique")) d = ok ? 100 + (int) Math.round(400.0 * Math.max(0, total - a.ms) / total) : 0;
             if (t.equals("voleur")) d = ok ? 100 : 0;
             if (t.equals("mise")) d = ok ? p.bet : -p.bet;
@@ -192,6 +310,8 @@ return Arrays.asList(100, 200, 300);
             if (p.foire && d > 0) d *= 2;
             p.score += d; p.streak = ok ? p.streak + 1 : 0; p.best = Math.max(p.best, p.streak); if (ok) p.correctCount++;
             Res res = new Res(); res.ok = ok; res.answered = a != null; res.choice = a != null ? a.choice : -1; res.delta = d; res.ms = a != null ? a.ms : null;
+            if (a != null && t.equals("ecrit")) res.given = a.text;
+            if (a != null && t.equals("proche")) res.given = fmtNum(a.num);
             results.put(p.id, res);
         }
         nRight = right.size(); int nAns = ans.size();
@@ -313,29 +433,42 @@ return Arrays.asList(100, 200, 300);
             s.put("round", r);
         } else s.put("round", JSONObject.NULL);
         long rem = timer != null && !timer.isDone() ? Math.max(0, deadline - System.currentTimeMillis() - (phase.equals("answer") && !isFinale() ? 500 : 0)) : 0;
+        if (phase.equals("bomb")) rem = 0;
         s.put("remaining", rem); s.put("counting", counting);
         if (eventLine != null) s.put("event", new JSONObject().put("line", eventLine)); else s.put("event", JSONObject.NULL);
-        JSONObject st = new JSONObject(); st.put("packs", new JSONArray(setPacks)); st.put("perRound", perRound); st.put("rounds", new JSONArray(setRounds)); st.put("themeChoice", themeChoice); st.put("special", special); st.put("bonus", bonusOn);
+        JSONObject st = new JSONObject(); st.put("packs", new JSONArray(setPacks)); st.put("perRound", perRound); st.put("rounds", new JSONArray(setRounds)); st.put("themeChoice", themeChoice); st.put("special", special); st.put("bonus", bonusOn); st.put("randomRounds", randomRounds);
         s.put("settings", st);
         s.put("theme", theme == null ? JSONObject.NULL : theme);
         s.put("themeOptions", phase.equals("theme") && themeOptions != null ? new JSONArray(themeOptions) : JSONObject.NULL);
         s.put("chooser", chooser == null ? JSONObject.NULL : chooser);
         JSONArray pk = new JSONArray();
-        for (int i = 0; i < store.packs.length(); i++) { JSONObject p = store.packs.optJSONObject(i); pk.put(new JSONObject().put("id", p.optString("id")).put("name", p.optString("name")).put("n", p.optJSONArray("questions").length()).put("special", p.optBoolean("special"))); }
+        for (int i = 0; i < store.packs.length(); i++) { JSONObject p = store.packs.optJSONObject(i); pk.put(new JSONObject().put("id", p.optString("id")).put("name", p.optString("name")).put("n", p.optJSONArray("questions").length()).put("special", p.optBoolean("special")).put("mode", p.optString("mode"))); }
         s.put("packs", pk);
+        if (phase.equals("bomb") || phase.equals("boom")) {
+            JSONObject b = new JSONObject().put("holder", holder == null ? JSONObject.NULL : holder).put("n", qi + 1).put("total", BOMBS).put("passes", passes)
+                .put("heat", Math.min(1.0, (System.currentTimeMillis() - bombStart) / (double) Math.max(1, bombLen))).put("loser", loser == null ? JSONObject.NULL : loser)
+                .put("lastId", lastId == null ? JSONObject.NULL : lastId).put("lastOk", lastOk).put("lastSeq", seq);
+            if (phase.equals("boom")) b.put("pen", active().size() == 1 ? 200 : BOOM);
+            s.put("bomb", b);
+        }
         if (hasQ && !phase.equals("bet")) {
-            JSONObject q = new JSONObject();
-            q.put("text", qsrc.optString("text")); q.put("answers", new JSONArray(qanswers)); q.put("time", qtime);
+            JSONObject q = new JSONObject(); String mt = ri >= 0 && ri < rounds.size() ? roundType() : "classique";
+            q.put("text", qsrc.optString("text")); q.put("answers", new JSONArray(qanswers)); q.put("time", qtime); q.put("mode", MODES.contains(mt) ? mt : "qcm"); q.put("unit", qunit);
             for (String k : new String[]{"image", "audio", "tts", "theme"}) q.put(k, qsrc.optString(k)); q.put("difficulty", qsrc.optInt("difficulty", 1));
             if (phase.equals("reveal") || phase.equals("steal") || phase.equals("stolen")) {
                 q.put("correct", qcorrect);
+                if (mt.equals("multi")) { JSONArray cs = new JSONArray(); for (int i = 0; i < 4; i++) if ((qmask & (1 << i)) != 0) cs.put(i); q.put("correctSet", cs); }
+                if (mt.equals("ordre")) { String[] o = new String[4]; for (int d = 0; d < 4; d++) o[qperm[d]] = qanswers.get(d); q.put("order", new JSONArray(Arrays.asList(o))); }
+                if (mt.equals("ecrit")) q.put("solution", qvars.isEmpty() ? "" : qvars.get(0));
+                if (mt.equals("proche")) q.put("solution", fmtNum(qnum) + (qunit.isEmpty() ? "" : " " + qunit));
                 JSONObject res = new JSONObject();
-                for (Map.Entry<String, Res> e : results.entrySet()) { Res r = e.getValue(); res.put(e.getKey(), new JSONObject().put("ok", r.ok).put("answered", r.answered).put("choice", r.choice).put("delta", r.delta).put("ms", r.ms == null ? JSONObject.NULL : (Object) r.ms)); }
+                for (Map.Entry<String, Res> e : results.entrySet()) { Res r = e.getValue(); res.put(e.getKey(), new JSONObject().put("ok", r.ok).put("answered", r.answered).put("choice", r.choice).put("delta", r.delta).put("ms", r.ms == null ? JSONObject.NULL : (Object) r.ms).put("given", r.given == null ? JSONObject.NULL : r.given)); }
                 s.put("results", new JSONObject().put("res", res).put("fastest", fastest == null ? JSONObject.NULL : fastest).put("nRight", nRight));
                 JSONObject sl = new JSONObject(); for (Map.Entry<String, String> e : steals.entrySet()) sl.put(e.getKey(), e.getValue()); s.put("steals", sl);
             }
             s.put("q", q);
         }
+        if (phase.equals("boom") && results != null) { JSONObject res = new JSONObject(); for (Map.Entry<String, Res> e : results.entrySet()) res.put(e.getKey(), new JSONObject().put("ok", false).put("answered", false).put("choice", -1).put("delta", e.getValue().delta)); s.put("results", new JSONObject().put("res", res).put("fastest", JSONObject.NULL).put("nRight", 0)); }
         if (phase.equals("bet") && hasQ) s.put("betTheme", qsrc.optString("theme"));
         s.put("items", (phase.equals("answer") || phase.equals("reveal")) ? new JSONArray(itemLog) : new JSONArray());
         s.put("podiumOrder", podiumOrder == null ? JSONObject.NULL : new JSONArray(podiumOrder));
@@ -404,7 +537,7 @@ return Arrays.asList(100, 200, 300);
             }
             Player me = byWs.get(ws); if (me == null) return;
             switch (t) {
-                case "answer": onAnswer(me, m.optInt("choice", -1)); break;
+                case "answer": onAnswer(me, m); break;
                 case "bet": if (phase.equals("bet") && betOptions(me).contains(m.optInt("value"))) { me.bet = m.optInt("value"); sync(); } break;
                 case "steal": onSteal(me, m.optString("victim")); break;
                 case "item": onItem(me, m.optString("item"), m.optString("target")); break;
@@ -421,7 +554,7 @@ return Arrays.asList(100, 200, 300);
                     perRound = Math.min(15, Math.max(2, s.optInt("perRound", 5)));
                     setRounds = new ArrayList<>(); JSONArray rd = s.optJSONArray("rounds");
                     for (int i = 0; rd != null && i < rd.length(); i++) if (ROUNDS.containsKey(rd.optString(i))) setRounds.add(rd.optString(i));
-                    themeChoice = s.optBoolean("themeChoice", true); bonusOn = s.optBoolean("bonus", false);
+                    themeChoice = s.optBoolean("themeChoice", true); randomRounds = s.optBoolean("randomRounds", false); bonusOn = s.optBoolean("bonus", false);
                     special = ""; String sp = s.optString("special", "");
                     for (int i = 0; i < store.packs.length(); i++) { JSONObject p = store.packs.optJSONObject(i); if (p.optBoolean("special") && p.optString("id").equals(sp)) special = sp; }
                     sync();
@@ -437,7 +570,7 @@ return Arrays.asList(100, 200, 300);
                             case "theme": fn = () -> chooseTheme(pick(themeOptions)); break;
                             case "themeChosen": case "reveal": case "stolen": fn = this::nextQuestion; break;
                             case "bet": fn = this::readQuestion; break;
-                            case "answer": fn = isFinale() ? this::finaleReveal : this::reveal; break;
+                            case "answer": fn = isFinale() ? this::finaleReveal : this::reveal; break; case "bomb": fn = this::explode; break;
                             case "steal": fn = this::endSteal; break;
                         }
                         if (fn != null) { clearTimer(); fn.run(); }

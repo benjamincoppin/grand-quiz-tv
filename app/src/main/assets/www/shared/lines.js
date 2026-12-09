@@ -103,4 +103,11 @@ window.LINES = {
   x6: ["Oh ! Un malus vient d'être lancé !", "exc"],
   x7: ["Et un candidat tombe de l'échelle !", "exc"],
   x8: ["Faites vos mises : cent, deux cents ou trois cents points !", "norm"],
+  y1: ["Manche à choix multiples ! Attention : il peut y avoir plusieurs bonnes réponses. Cochez-les toutes… et seulement elles !", "exc"],
+  y2: ["Place à la réponse libre ! Pas de propositions cette fois : à vous d'écrire la réponse sur votre téléphone.", "exc"],
+  y3: ["Attention… voici la bombe à retardement ! Répondez juste pour la passer à votre voisin. Celui qui l'a quand elle explose perd des points !", "exc"],
+  y4: ["Manche dans l'ordre ! Remettez les quatre propositions dans le bon ordre. Tout juste… ou rien !", "exc"],
+  y5: ["Au plus proche ! Donnez un nombre : le plus proche de la bonne réponse l'emporte.", "exc"],
+  y6: ["Boum ! Elle a explosé !", "exc"],
+  y7: ["Nouvelle bombe… la mèche est allumée !", "exc"],
 };

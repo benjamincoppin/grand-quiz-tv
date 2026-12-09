@@ -219,6 +219,25 @@ html.offline #stage::after{content:"Connexion au serveur…";position:absolute;i
 .goodans{display:flex;align-items:center;gap:26px;justify-content:center;background:linear-gradient(180deg,#36e07f,#16a352);border-radius:30px;padding:20px 40px;font-size:56px;font-weight:800;box-shadow:0 12px 0 #0c6b34;animation:bounceIn .6s cubic-bezier(.3,1.6,.5,1)}
 .goodans .l{width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.3);display:grid;place-items:center;flex:none}
 #v-q .qcard{font-size:66px;min-height:300px;justify-content:center;text-align:center;margin-top:10px}
+.goodans.list{display:grid;grid-template-columns:1fr 1fr;gap:8px 30px;font-size:36px;padding:16px 30px}
+.goodans.list div{display:flex;gap:18px;align-items:center}.goodans.list b{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.3);display:grid;place-items:center;flex:none}
+.givens{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:14px}
+.givens span{background:rgba(10,6,40,.85);border:3px solid var(--c);border-radius:16px;padding:6px 16px;font-size:30px;font-weight:800;animation:bounceIn .5s cubic-bezier(.3,1.6,.5,1) both}
+.givens span.ok::after{content:" ✓";color:#4ade80}.givens span.ko::after{content:" ✗";color:#ff6b7d}
+#v-bomb{align-items:center}
+#v-bomb .bq{width:100%;font-size:52px;min-height:200px;justify-content:center;text-align:center}
+.bwrap{position:relative;width:300px;height:300px;margin-top:10px}
+.bwrap .bb{position:absolute;inset:0;font-size:240px;line-height:300px;text-align:center;animation:bshk .3s linear infinite;will-change:transform}
+@keyframes bshk{25%{transform:rotate(-5deg) scale(1.03)}75%{transform:rotate(5deg) scale(.98)}}
+.bwrap .fz{position:absolute;right:40px;top:20px;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle,#fff,#ffd23f 40%,#ff6a00 70%,transparent 72%);animation:fz .15s steps(2) infinite}
+@keyframes fz{50%{transform:scale(1.4) rotate(40deg);opacity:.7}}
+.bwho{font-size:56px;font-weight:800;margin-top:8px;text-align:center}
+.bwho.ok{color:#4ade80}.bwho.ko{color:#ff6b7d}
+.boomfx{position:absolute;left:50%;top:50%;font-size:520px;transform:translate(-50%,-50%);animation:boomfx 1.2s ease-out forwards;z-index:15;pointer-events:none}
+@keyframes boomfx{from{transform:translate(-50%,-50%) scale(.2);opacity:1}to{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
+.pod.holder .avw{animation:hold .5s ease-in-out infinite}
+@keyframes hold{50%{transform:translateY(-14px) rotate(-3deg)}}
+.pod.holder::before{content:"💣";position:absolute;left:50%;bottom:300px;transform:translateX(-50%);font-size:70px;z-index:6;animation:bshk .3s linear infinite}
 .pod.buzz .avw{animation:buzzin .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes buzzin{40%{transform:translateY(-34px) scale(1.08)}}
 .pod.buzz .lamp{animation:lampf .5s steps(2) 3}
@@ -297,6 +316,12 @@ html.offline #stage::after{content:"Connexion au serveur…";position:absolute;i
    <div class="timer"><i id="tbar"></i></div>
    <div id="goodans"></div>
    <div class="sub" id="qInfo" style="text-align:center"></div>
+  </section>
+  <section class="view" id="v-bomb">
+   <div class="qhead"><span class="tag" id="bTag"></span><span class="tag" id="bPass"></span></div>
+   <div class="qcard bq" id="bq"></div>
+   <div class="bwrap"><div class="bb">💣</div><div class="fz"></div></div>
+   <div class="bwho" id="bwho"></div>
   </section>
   <section class="view" id="v-ladder">
    <div class="qhead"><span class="tag">La grande finale · l’échelle</span><span class="tag" id="lRate"></span></div>
@@ -488,6 +513,11 @@ const RULES = {
   mise: 'Misez 100, 200 ou 300 points avant de voir la question. Gagné : vous les empochez… perdu : ils s’envolent !',
   voleur: 'Le premier à trouver la bonne réponse peut entarter l’adversaire de son choix… et lui voler 200 points !',
   elimination: 'Une erreur et vous êtes éliminé de la manche. Le dernier survivant gagne 500 points.',
+  multi: 'Attention, plusieurs réponses peuvent être bonnes ! Cochez-les toutes, et seulement elles : c’est tout ou rien.',
+  ecrit: 'Pas de propositions : écrivez vous-même la réponse sur votre téléphone. Les petites fautes sont pardonnées !',
+  bombe: 'La bombe passe de main en main : répondez juste pour vous en débarrasser. Celui qui la tient quand elle explose perd 300 points !',
+  ordre: 'Remettez les quatre propositions dans le bon ordre. Tout juste… ou rien !',
+  proche: 'Donnez un nombre : le plus proche de la bonne réponse rafle le plus de points. Pile juste : bonus !',
   finale: 'Vos points deviennent votre échelle. Le temps vous fait descendre, les bonnes réponses vous font remonter. Le dernier encore debout gagne !',
 };
 const av = (p, e = 'neutre') => `<div class="av" style="background:${esc(p.color)}">${p.avatar ? AVATAR_SVG(p.avatar, e) : esc((p.name || '?')[0].toUpperCase())}</div>`;
@@ -517,7 +547,7 @@ function render(s) {
   if (ph === 'intro' && changed) introShow(s);
   if (ph !== 'intro' && $('curtain').classList.contains('closed')) { $('curtain').classList.remove('closed'); $('logo').classList.remove('on'); stars(false); }
   if (ph === 'round' && changed) {
-    wipe(); setTimeout(() => { show('v-round'); $('rBadge').textContent = s.round.index + 1; $('rNum').textContent = `MANCHE ${s.round.index + 1} SUR ${s.round.count}`; $('rName').textContent = s.round.name; $('rRule').textContent = RULES[s.round.type]; burst(60); }, 550);
+    wipe(); setTimeout(() => { if (S.phase !== 'round') return; show('v-round'); $('rName').style.fontSize = s.round.name.length > 16 ? '110px' : ''; $('rBadge').textContent = s.round.index + 1; $('rNum').textContent = `MANCHE ${s.round.index + 1} SUR ${s.round.count}`; $('rName').textContent = s.round.name; $('rRule').textContent = RULES[s.round.type]; burst(60); }, 550);
     setPose('c_presente_main'); music('debut_manche', { restart: true }); setTimeout(() => sayLine(s.event?.line || 'm1'), 1500);
   }
   if (ph === 'theme' && changed) {
@@ -542,6 +572,9 @@ function render(s) {
   }
   if (s.round?.type === 'finale' && ['answer', 'reveal'].includes(ph)) renderLadder(s, changed);
   else if (['question', 'answer', 'reveal', 'steal', 'stolen'].includes(ph)) renderQuestion(s, changed, newEvent);
+  else if (ph === 'bomb' || ph === 'boom') renderBomb(s, changed);
+  if (ph !== 'bomb') clearInterval(tickT2);
+  document.querySelectorAll('.pod.holder').forEach(e => { if (ph !== 'bomb' || e.dataset.id !== s.bomb?.holder) e.classList.remove('holder'); });
   renderItems(s);
   if (ph === 'scores' && changed) { renderScores(s, 'Fin de la manche'); setPose('c_pointe'); stopMusic(); jingle('jingle_scene'); setTimeout(() => music('fin_manche', { restart: true }), 900); setTimeout(() => sayLine(s.event?.line || 's1'), 1400); }
   if (ph === 'podium' && changed) renderPodium(s);
@@ -649,7 +682,7 @@ function renderBar(s) {
       el = document.createElement('div'); el.className = 'pod';
       el.style.setProperty('--bd', (-Math.random() * 4).toFixed(2) + 's');
       el.innerHTML = `<div class="spotc"></div><div class="avw"></div><div class="lamp"></div><div class="desk"><div class="scr" data-v="0">0</div><div class="plate"></div></div><div class="dz"></div><div class="cz"></div>`;
-      pods[p.id] = el; bar.appendChild(el); if (unlocked && s.phase === 'lobby') SFX.join();
+      el.dataset.id = p.id; pods[p.id] = el; bar.appendChild(el); if (unlocked && s.phase === 'lobby') SFX.join();
     }
     if (bar.children[i] !== el) bar.insertBefore(el, bar.children[i]);
     el.style.setProperty('--pc', p.color);
@@ -759,11 +792,22 @@ function renderQuestion(s, changed, newEvent) {
   }
   if (s.phase === 'reveal' && changed) {
     clearInterval(tickT); clearTimeout(window._chT); try { qAudio && qAudio.pause(); } catch (e) { } music('partie');
-    $('goodans').innerHTML = `<div class="goodans"><span class="l">${'ABCD'[q.correct]}</span><span></span></div>`; $('goodans').querySelector('span:last-child').textContent = q.answers[q.correct];
+    const nm = id => s.players.find(p => p.id === id);
+    if (q.mode === 'multi') $('goodans').innerHTML = `<div class="goodans list">${(q.correctSet || []).map(i => `<div><b>${'ABCD'[i]}</b><span>${esc(q.answers[i])}</span></div>`).join('')}</div>`;
+    else if (q.mode === 'ordre') $('goodans').innerHTML = `<div class="goodans list">${(q.order || []).map((t, i) => `<div><b>${i + 1}</b><span>${esc(t)}</span></div>`).join('')}</div>`;
+    else if (q.mode === 'ecrit' || q.mode === 'proche') $('goodans').innerHTML = `<div class="goodans"><span>${q.mode === 'proche' ? '🎯 ' : '✍️ '}${esc(q.solution)}</span></div>`;
+    else { $('goodans').innerHTML = `<div class="goodans"><span class="l">${'ABCD'[q.correct]}</span><span></span></div>`; $('goodans').querySelector('span:last-child').textContent = q.answers[q.correct]; }
+    if (q.mode === 'ecrit' || q.mode === 'proche') {
+      const ent = Object.entries(s.results.res).filter(([, r]) => r.given != null);
+      if (q.mode === 'proche') ent.sort((a, b) => b[1].delta - a[1].delta);
+      $('goodans').insertAdjacentHTML('beforeend', `<div class="givens">${ent.map(([id, r], i) => `<span class="${q.mode === 'ecrit' ? (r.ok ? 'ok' : 'ko') : ''}" style="--c:${esc(nm(id)?.color || '#fff')};animation-delay:${.3 + i * .25}s">${esc(nm(id)?.name || '?')} : ${esc(r.given)}${q.mode === 'proche' && r.delta > 0 ? ' 🏅' : ''}</span>`).join('')}</div>`);
+    }
     const nR = s.results.nRight;
     if (nR) { SFX.good(); SFX.applause(); flash('good'); setPose('c_saut_joie'); s.players.forEach(p => { if (s.results.res[p.id]?.ok && pods[p.id]) sparks(pods[p.id]); }); } else { SFX.bad(); SFX.ooh(); flash('bad'); setPose(s.players.some(p => s.results.res[p.id]?.answered) ? 'c_bras_croises' : 'c_main_visiere'); }
     const fast = s.players.find(p => p.id === s.results.fastest);
-    $('qInfo').textContent = nR ? `${nR} bonne${nR > 1 ? 's' : ''} réponse${nR > 1 ? 's' : ''}${fast ? ' · le plus rapide : ' + fast.name : ''}` : 'Personne n’a trouvé !';
+    if (q.mode === 'proche') { const best = Object.entries(s.results.res).filter(([, r]) => r.given != null).sort((a, b) => b[1].delta - a[1].delta)[0]; const bp = best && s.players.find(p => p.id === best[0]); $('qInfo').textContent = bp ? `🎯 Le plus proche : ${bp.name}` : 'Personne n’a répondu !'; }
+    else if (q.mode === 'multi' || q.mode === 'ordre') $('qInfo').textContent = nR ? `${nR} sans faute !` : 'Personne n’a tout juste !';
+    else $('qInfo').textContent = nR ? `${nR} bonne${nR > 1 ? 's' : ''} réponse${nR > 1 ? 's' : ''}${fast ? ' · le plus rapide : ' + fast.name : ''}` : 'Personne n’a trouvé !';
     setTimeout(() => sayLine(s.event?.line || 'b1'), 500);
   }
   if (s.phase === 'steal' && changed) {
@@ -776,6 +820,35 @@ function renderQuestion(s, changed, newEvent) {
     const e = Object.entries(s.steals || {})[0];
     if (e && e[1]) { $('qInfo').textContent = `🥧 ${nm(e[0])} entarte ${nm(e[1])} !`; throwPie(e[0], e[1]); setTimeout(() => sayLine(s.event?.line || 'x3'), 1000); }
     else { $('qInfo').textContent = 'Pas d’entartage cette fois.'; sayLine(s.event?.line || 'x4'); setPose('c_pose_cool'); }
+  }
+}
+let lastBombKey = '', tickT2 = null;
+function renderBomb(s, changed) {
+  show('v-bomb'); const b = s.bomb || {}; const h = s.players.find(p => p.id === b.holder);
+  setT($('bTag'), `💣 La bombe à retardement · bombe ${b.n} / ${b.total}`); setT($('bPass'), `${b.passes} passe${b.passes > 1 ? 's' : ''}`);
+  Object.values(pods).forEach(el => el.classList.toggle('holder', s.phase === 'bomb' && el.dataset.id === b.holder));
+  if (s.phase === 'bomb') {
+    if (s.q) setT($('bq'), s.q.text);
+    const key = b.holder + '|' + b.lastSeq + '|' + b.lastOk;
+    if (key !== lastBombKey) {
+      const prev = lastBombKey; lastBombKey = key;
+      const w = $('bwho'); w.className = 'bwho';
+      if (b.lastOk === 1) { w.classList.add('ok'); SFX.good(); flash('good'); } else if (b.lastOk === 2) { w.classList.add('ko'); SFX.bad(); }
+      w.textContent = `${h ? h.name : ''} a la bombe !`;
+      if (changed) { music('fond_boucle'); setPose('c_pointe'); if (s.event?.line) sayLine(s.event.line); }
+      else if (b.lastOk === 1 && Math.random() < .4) setPose(pick(['c_pointe', 'c_grands_bras', 'c_pose_cool']));
+      const fq = $('bq'); fq.style.animation = 'none'; void fq.offsetWidth; fq.style.animation = 'qin .4s cubic-bezier(.3,1.4,.5,1)';
+    }
+    clearInterval(tickT2); const heat = b.heat || 0; tickT2 = setInterval(() => SFX.tick(), Math.max(180, 900 - heat * 750));
+  } else {
+    clearInterval(tickT2);
+    if (changed) {
+      const l = s.players.find(p => p.id === b.loser);
+      $('bwho').className = 'bwho ko'; $('bwho').textContent = `💥 BOUM ! ${l ? l.name : ''} perd ${b.pen} points !`; setT($('bq'), 'BOUM !');
+      const fx = document.createElement('div'); fx.className = 'boomfx'; fx.textContent = '💥'; $('cam').appendChild(fx); setTimeout(() => fx.remove(), 1300);
+      SFX.noise(1.4, .6, 80, 900); tone(60, 1, 'sine', .4, 0, 30); flash('bad'); setPose('fou_rire'); sayLine(s.event?.line || 'y6');
+      if (l && pods[l.id]) { const el = pods[l.id]; el.insertAdjacentHTML('beforeend', '<div class="tag">💥</div>'); setTimeout(() => el.querySelector('.tag')?.remove(), 2300); }
+    }
   }
 }
 function throwPie(from, to) {

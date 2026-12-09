@@ -21,3 +21,16 @@ Pour un thème spécial partagé via GitHub, ajoute `"special": true` à sa lign
 - Pour valider une proposition : ouvrir la proposition, vérifier la réponse, ajouter l'étiquette **validée**.
 - L'éditeur de questions de la TV est accessible depuis un téléphone ou un PC : `http://<ip-de-la-tv>:8080/admin` (mot de passe par défaut : `quiz`).
 - Chaque modification du code compile un nouvel APK (onglet Actions) et le publie dans Releases.
+
+## Manches spéciales (fichiers de questions dédiés)
+
+Chaque partie compte 5 manches, choisies par l'animateur ou tirées au hasard (la finale reste la dernière).
+Cinq manches utilisent leurs propres fichiers, déclarés dans `questions/packs.json` avec un champ `"mode"` :
+
+| Fichier | Mode | Format des colonnes |
+|---|---|---|
+| `choix_multiples.csv` | `multi` | 4 réponses ; colonne `bonne` = toutes les bonnes lettres (ex. `AC`) ; tout ou rien |
+| `reponse_libre.csv` | `ecrit` | colonne A = réponse attendue ; B, C, D = variantes acceptées (facultatives) |
+| `dans_l_ordre.csv` | `ordre` | A, B, C, D = les 4 éléments **dans le bon ordre** (ils sont mélangés à l'affichage) |
+| `au_plus_proche.csv` | `proche` | A = nombre exact (point ou virgule) ; B = unité |
+| `bombe.csv` | `bombe` | QCM classique, questions courtes |

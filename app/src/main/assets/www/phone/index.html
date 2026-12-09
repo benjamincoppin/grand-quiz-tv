@@ -81,6 +81,14 @@ input[type=text]:focus{border-color:var(--gold)}
 #fx .boom{position:absolute;font-size:120px;animation:boom .6s ease-out forwards}
 @keyframes boom{from{transform:scale(.3);opacity:1}to{transform:scale(2.4);opacity:0}}
 @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.multi button.on{outline:5px solid #fff;outline-offset:-5px;filter:brightness(1.15)}
+.multi button.on .l::after{content:"✓"}.multi button .l{font-size:0}.multi button .l::before{content:attr(data-l);font-size:22px}.multi button.on .l::before{content:""}.multi button.on .l{font-size:24px}
+.ordre button{position:relative}.ordre button.on{outline:5px solid #fff;outline-offset:-5px}.ordre button .l{display:none}.ordre button .n{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;background:#fff;color:#16123a;font-weight:800;font-size:26px;display:grid;place-items:center}.ordre button .n[hidden]{display:none}
+.row2{display:flex;gap:10px}.row2 .btn{flex:1}
+.txtin{width:100%;font:inherit;font-size:26px;font-weight:800;padding:16px;border-radius:16px;border:3px solid #6d5dfc;background:#fff;color:#16123a;text-align:center}
+.unit{text-align:center;font-weight:800;font-size:20px;color:var(--gold)}
+.bombbig{font-size:120px;text-align:center;animation:bshk .25s linear infinite}
+@keyframes bshk{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
 .toast{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 60px);z-index:9;background:#a855f7;border-radius:16px;padding:12px 16px;font-weight:800;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.4);animation:tin .35s cubic-bezier(.3,1.5,.5,1)}
 @keyframes tin{from{transform:translateY(-30px) scale(.8);opacity:0}}
 .pick{position:fixed;inset:0;z-index:10;background:rgba(9,5,48,.92);display:flex;flex-direction:column;gap:12px;padding:24px 16px;justify-content:center}
@@ -109,6 +117,11 @@ const RULES = {
   mise: 'Avant chaque question, mise 100, 200 ou 300 points. Bonne réponse : tu les gagnes. Mauvaise : tu les perds.',
   voleur: 'Le premier à trouver la bonne réponse peut entarter un adversaire et lui voler 200 points !',
   elimination: 'Une erreur et tu es éliminé de la manche.',
+  multi: 'Plusieurs réponses peuvent être bonnes ! Coche toutes les bonnes et seulement elles, puis valide. Tout juste ou rien.',
+  ecrit: 'Écris toi-même la réponse. Les petites fautes d’orthographe sont tolérées. Plus tu es rapide, plus tu gagnes.',
+  bombe: 'La bombe passe de main en main : quand tu l’as, réponds juste pour la passer au suivant. Si elle t’explose dans les mains, tu perds 300 points !',
+  ordre: 'Touche les 4 propositions dans le bon ordre, puis valide. Tout juste ou rien.',
+  proche: 'Donne un nombre : le plus proche de la bonne réponse gagne le plus de points. Pile juste : bonus !',
   finale: 'Tes points deviennent ton échelle. Le temps te fait descendre : réponds vite et juste pour remonter. Tout en bas, tu es éliminé !',
 };
 const net = Net(m => {
@@ -129,7 +142,7 @@ function render() {
   $('hdr').innerHTML = `${av(me)}<span>${esc(me.name)}</span><span class="sc">${esc(sc)}</span>`;
   document.documentElement.style.setProperty('--me', me.color);
   renderHostBar();
-  const key = S.phase + '|' + (S.counting ? 'c' : '') + '|' + (S.theme || '') + '|' + S.seq + '|' + (S.round ? S.round.index + ':' + S.round.qi : '') + '|' + (ME.answer ?? '') + '|' + ME.bet + '|' + (ME.steal ?? '') + '|' + (ME.items || []).join(',') + ME.usedItem + ME.foire + '|' + (ME.effects || []).join(',') + '|' + (S.round?.type === 'finale' && me.out);
+  const key = S.phase + '|' + (S.counting ? 'c' : '') + '|' + (S.theme || '') + '|' + S.seq + '|' + (S.round ? S.round.index + ':' + S.round.qi : '') + '|' + (ME.answer ?? '') + '|' + ME.bet + '|' + (ME.steal ?? '') + '|' + (ME.items || []).join(',') + ME.usedItem + ME.foire + '|' + (ME.effects || []).join(',') + '|' + (S.round?.type === 'finale' && me.out) + '|' + (S.bomb ? S.bomb.holder + S.bomb.lastSeq + S.bomb.lastOk : '');
   const ph = S.phase;
   if (ph === 'lobby') return renderLobby(me);
   if (key === lastKey) return; lastKey = key;
@@ -140,6 +153,8 @@ function render() {
   if (ph === 'bet') return renderBet(me);
   if (ph === 'question') return center(`<p class="muted">Écoute la question…</p>`);
   if (ph === 'answer') return S.counting ? renderPad(me) : renderListen(me);
+  if (ph === 'bomb') return renderBomb(me);
+  if (ph === 'boom') { const l = S.players.find(p => p.id === S.bomb?.loser); if (S.bomb?.loser === myId) buzz([400, 100, 400]); return center(`<div style="font-size:120px">💥</div><h1>${S.bomb?.loser === myId ? 'Elle t’a explosé dans les mains !' : 'BOUM ! ' + esc(l?.name || '')}</h1><p>${S.bomb?.loser === myId ? '−' + S.bomb.pen + ' points' : 'Ouf, ce n’était pas toi !'}</p>`); }
   if (ph === 'reveal') return renderReveal(me);
   if (ph === 'steal') return renderSteal(me);
   if (ph === 'stolen') { const nm = id => S.players.find(p => p.id === id)?.name || '?'; const e = Object.entries(S.steals || {})[0]; if (e && e[1] === myId) buzz([200, 80, 200]); return center(`<div style="font-size:90px">🥧</div>${e && e[1] ? `<h1>${esc(nm(e[0]))} entarte ${e[1] === myId ? 'toi' : esc(nm(e[1]))} !</h1>` : '<h1>Pas d’entartage</h1>'}<p class="muted">Regarde la TV !</p>`); }
@@ -182,16 +197,18 @@ function renderLobby(me) {
     draft = null;
     return center(`${bigAv(me, 'joie') || av(me, 'big-av')}<h1>C’est bon, ${esc(me.name)} !</h1><p>Tu es dans la partie. Regarde la TV : l’animateur va bientôt lancer le jeu.</p><p class="muted">${S.players.length} joueur${S.players.length > 1 ? 's' : ''} connecté${S.players.length > 1 ? 's' : ''}</p><button class="btn ghost" id="lv" style="max-width:260px">Changer de nom</button>`, () => $('lv').onclick = () => { net.send({ t: 'leave' }); myId = null; store.set('quiz_id', ''); joined = false; view = ''; renderJoin(); });
   }
-  if (!draft) draft = { packs: st.packs.slice(), rounds: st.rounds.slice(), perRound: st.perRound, themeChoice: st.themeChoice !== false, special: st.special || '', bonus: !!st.bonus };
+  if (!draft) draft = { packs: st.packs.slice(), rounds: st.rounds.slice(0, 5), perRound: st.perRound, themeChoice: st.themeChoice !== false, special: st.special || '', bonus: !!st.bonus, randomRounds: !!st.randomRounds };
+  while (draft.rounds.length < 5) draft.rounds.push(['classique', 'mise', 'voleur', 'ecrit', 'finale'][draft.rounds.length]);
   if (app.querySelector('#hostset')) { app.querySelector('#np').textContent = `${S.players.length} joueur${S.players.length > 1 ? 's' : ''} connecté${S.players.length > 1 ? 's' : ''}`; return; }
-  const specials = S.packs.filter(p => p.special), normals = S.packs.filter(p => !p.special);
+  const specials = S.packs.filter(p => p.special && !p.mode), normals = S.packs.filter(p => !p.special && !p.mode);
   if (draft.special && !specials.some(p => p.id === draft.special)) draft.special = '';
-  const RN = { classique: 'Classique', mise: 'La mise', voleur: 'L’entartage', elimination: 'Éliminatoire', finale: 'Finale : l’échelle' };
+  const RN = { classique: 'Classique', mise: 'La mise', voleur: 'L’entartage', elimination: 'Éliminatoire', multi: 'Choix multiples', ecrit: 'Réponse libre', bombe: 'La bombe à retardement', ordre: 'Dans l’ordre', proche: 'Au plus proche', finale: 'Finale : l’échelle' };
   app.innerHTML = `<div id="hostset" style="display:flex;flex-direction:column;gap:14px">
    <h1>Tu es l’animateur ★</h1><p class="muted" id="np"></p>
    ${specials.length ? `<div class="card"><h2>Mode de jeu</h2><div id="sp"><label class="check"><input type="radio" name="sp" value="" ${!draft.special ? 'checked' : ''}> Partie classique (tous les thèmes)</label>${specials.map(p => `<label class="check"><input type="radio" name="sp" value="${esc(p.id)}" ${draft.special === p.id ? 'checked' : ''}> ★ ${esc(p.name)} <span class="muted">(${p.n})</span></label>`).join('')}</div><p class="muted" id="spInfo"></p></div>` : ''}
    <div class="card" id="pkCard"><h2>Questions</h2><div id="pk">${normals.length ? normals.map(p => `<label class="check"><input type="checkbox" value="${esc(p.id)}" ${!draft.packs.length || draft.packs.includes(p.id) ? 'checked' : ''}> ${esc(p.name)} <span class="muted">(${p.n})</span></label>`).join('') : '<p class="muted">Aucune question : ajoute-les dans l’éditeur.</p>'}</div></div>
-   <div class="card"><h2>Manches</h2><div id="rd">${Object.entries(RN).map(([k, v]) => `<label class="check"><input type="checkbox" value="${k}" ${draft.rounds.includes(k) ? 'checked' : ''}> ${v}</label>`).join('')}</div>
+   <div class="card"><h2>5 manches</h2><label class="check"><input type="checkbox" id="rr" ${draft.randomRounds ? 'checked' : ''}> Au hasard (la finale reste la dernière)</label>
+    <div id="rd" ${draft.randomRounds ? 'hidden' : ''}>${draft.rounds.map((r, i) => `<label class="check" style="gap:8px"><b style="min-width:22px">${i + 1}.</b><select data-i="${i}" style="flex:1;font:inherit;padding:10px;border-radius:12px">${Object.entries(RN).map(([k, v]) => `<option value="${k}" ${r === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>`).join('')}</div>
     <div class="stepper"><button type="button" id="m">−</button><b id="pr">${draft.perRound}</b><button type="button" id="p">+</button><span>questions par manche</span></div>
     <label class="check" id="tcRow"><input type="checkbox" id="tc" ${draft.themeChoice ? 'checked' : ''}> Le dernier choisit le thème de chaque manche</label>
     <label class="check"><input type="checkbox" id="bn" ${draft.bonus ? 'checked' : ''}> Bonus et malus (à partir de 2 joueurs)</label></div>
@@ -199,7 +216,7 @@ function renderLobby(me) {
   $('np').textContent = `${S.players.length} joueur${S.players.length > 1 ? 's' : ''} connecté${S.players.length > 1 ? 's' : ''}`;
   const push = () => {
     const all = [...app.querySelectorAll('#pk input')]; const sel = all.filter(i => i.checked).map(i => i.value);
-    draft.packs = sel.length === all.length ? [] : sel; draft.rounds = [...app.querySelectorAll('#rd input:checked')].map(i => i.value); draft.themeChoice = $('tc').checked; draft.bonus = $('bn').checked;
+    draft.packs = sel.length === all.length ? [] : sel; draft.rounds = [...app.querySelectorAll('#rd select')].map(i => i.value); draft.randomRounds = $('rr').checked; $('rd').hidden = draft.randomRounds; draft.themeChoice = $('tc').checked; draft.bonus = $('bn').checked;
     const sp = app.querySelector('#sp input:checked'); draft.special = sp ? sp.value : '';
     refreshMode(); net.send({ t: 'settings', settings: draft });
   };
@@ -208,7 +225,7 @@ function renderLobby(me) {
     if ($('spInfo')) $('spInfo').textContent = on ? 'Toute la partie utilisera uniquement les questions de ce thème.' : 'Les thèmes spéciaux ne sont jamais mélangés aux parties classiques.';
   };
   refreshMode();
-  app.querySelectorAll('input').forEach(i => i.onchange = push);
+  app.querySelectorAll('input,select').forEach(i => i.onchange = push);
   $('m').onclick = () => { draft.perRound = Math.max(2, draft.perRound - 1); $('pr').textContent = draft.perRound; push(); };
   $('p').onclick = () => { draft.perRound = Math.min(15, draft.perRound + 1); $('pr').textContent = draft.perRound; push(); };
   $('go').onclick = () => { push(); if (!draft.rounds.length) return alertBox('Choisis au moins une manche.'); net.send({ t: 'start' }); };
@@ -264,11 +281,50 @@ const GRIGNOTE = (t, seed) => { let x = seed * 9301 + 49297; return [...t].map(c
 function renderPad(me) {
   if (!ME.canAnswer) return renderListen(me);
   const sent = ME.answer !== null && ME.answer !== undefined, fin = S.round.type === 'finale';
-  const grig = (ME.effects || []).includes('grignotteur');
+  const grig = (ME.effects || []).includes('grignotteur'), mode = S.q.mode;
+  if (mode === 'ecrit' || mode === 'proche') return renderInput(me, mode, sent);
+  if (mode === 'multi' || mode === 'ordre') return renderPick(me, mode, sent, grig);
   app.innerHTML = `${itemsBar(me)}${fin ? `<div class="gauge" id="gauge">▲ ${me.level}</div>` : ''}<div class="timer"><i id="tb"></i></div><div class="pad ${sent ? 'sent' : ''}" id="pad">${S.q.answers.map((a, i) => `<button class="k${i} ${ME.answer === i ? 'sel' : ''}" data-i="${i}"><span class="l">${'ABCD'[i]}</span><span class="t"></span></button>`).join('')}</div><p class="muted" style="text-align:center">${sent ? 'Réponse envoyée !' : 'Vite, réponds !'}</p>`;
   [...app.querySelectorAll('.pad .t')].forEach((t, i) => t.textContent = grig ? GRIGNOTE(S.q.answers[i], S.seq * 7 + i) : S.q.answers[i]);
   bindItems(me);
   if (!sent) $('pad').onclick = e => { const b = e.target.closest('button'); if (!b || $('pad').classList.contains('sent') || frozen) return; buzz(30); $('pad').classList.add('sent'); b.classList.add('sel'); net.send({ t: 'answer', choice: +b.dataset.i }); };
+}
+const MINE = {};
+function renderInput(me, mode, sent) {
+  app.innerHTML = `${itemsBar(me)}<div class="timer"><i></i></div><div class="center" style="justify-content:flex-start;gap:14px">${sent ? `<div style="font-size:70px">📨</div><h1>Réponse envoyée !</h1><p class="muted">${esc(MINE[S.seq] || '')}</p>` : `<h2 style="text-align:center">${mode === 'ecrit' ? 'Écris ta réponse' : 'Ton estimation'}</h2>
+    <input class="txtin" id="ti" ${mode === 'proche' ? 'inputmode="decimal" type="text" pattern="[0-9 ,.-]*"' : 'type="text" autocapitalize="sentences"'} autocomplete="off" maxlength="60" placeholder="${mode === 'ecrit' ? 'Ta réponse…' : '0'}">
+    ${mode === 'proche' && S.q.unit ? `<div class="unit">en ${esc(S.q.unit)}</div>` : ''}<button class="btn" id="ts">Envoyer</button>`}</div>`;
+  bindItems(me);
+  if (sent) return;
+  const ti = $('ti'); setTimeout(() => ti.focus(), 50);
+  const go = () => { const v = ti.value.trim(); if (!v || frozen) return; if (mode === 'proche' && isNaN(+v.replace(/\s/g, '').replace(',', '.'))) return toast('Écris un nombre'); buzz(30); MINE[S.seq] = v; net.send(mode === 'ecrit' ? { t: 'answer', text: v } : { t: 'answer', num: v.replace(/\s/g, '') }); };
+  $('ts').onclick = go; ti.onkeydown = e => { if (e.key === 'Enter') go(); };
+}
+function renderPick(me, mode, sent, grig) {
+  const st = MINE[S.seq] || (MINE[S.seq] = { sel: [] });
+  app.innerHTML = `${itemsBar(me)}<div class="timer"><i></i></div><p class="muted" style="text-align:center;margin:0">${mode === 'multi' ? 'Coche toutes les bonnes réponses' : 'Touche-les dans le bon ordre'}</p><div class="pad ${mode} ${sent ? 'sent' : ''}" id="pad">${S.q.answers.map((a, i) => `<button class="k${i}" data-i="${i}"><span class="l" data-l="${'ABCD'[i]}">${mode === 'multi' ? 'ABCD'[i] : ''}</span><span class="t"></span>${mode === 'ordre' ? '<span class="n" hidden></span>' : ''}</button>`).join('')}</div>
+    ${sent ? '<p class="muted" style="text-align:center">Réponse envoyée !</p>' : `<div class="row2"><button class="btn ghost" id="pc">Effacer</button><button class="btn" id="pv" disabled>Valider</button></div>`}`;
+  const btns = [...app.querySelectorAll('#pad button')];
+  btns.forEach((b, i) => b.querySelector('.t').textContent = grig ? GRIGNOTE(S.q.answers[i], S.seq * 7 + i) : S.q.answers[i]);
+  const paint = () => {
+    btns.forEach((b, i) => { const k = st.sel.indexOf(i); b.classList.toggle('on', k >= 0); const n = b.querySelector('.n'); if (n) { n.hidden = k < 0; n.textContent = k + 1; } });
+    const v = $('pv'); if (v) v.disabled = mode === 'multi' ? !st.sel.length : st.sel.length !== 4;
+  };
+  paint(); bindItems(me);
+  if (sent) return;
+  $('pad').onclick = e => { const b = e.target.closest('button'); if (!b || frozen) return; const i = +b.dataset.i, k = st.sel.indexOf(i); buzz(15);
+    if (mode === 'multi') { if (k >= 0) st.sel.splice(k, 1); else st.sel.push(i); } else if (k < 0) st.sel.push(i); paint(); };
+  $('pc').onclick = () => { st.sel = []; paint(); };
+  $('pv').onclick = () => { if (frozen) return; buzz(30); net.send(mode === 'multi' ? { t: 'answer', mask: st.sel.reduce((m, i) => m | (1 << i), 0) } : { t: 'answer', order: st.sel }); };
+}
+function renderBomb(me) {
+  const h = S.players.find(p => p.id === S.bomb.holder), mine = S.bomb.holder === myId;
+  const last = S.bomb.lastOk && S.bomb.lastId === myId ? (S.bomb.lastOk === 1 ? '<div class="result ok">Bonne réponse : bombe passée !</div>' : '<div class="result ko">Raté ! Elle reste chez toi…</div>') : '';
+  if (!mine || ME.answer !== null && ME.answer !== undefined) return center(`<div class="bombbig">💣</div>${last}<h1>${mine ? 'Attends la question suivante…' : esc(h?.name || '') + ' a la bombe !'}</h1><p class="muted">Bombe ${S.bomb.n} / ${S.bomb.total}</p>`);
+  buzz(60);
+  app.innerHTML = `<div style="text-align:center;font-size:54px;line-height:1">💣</div><h2 style="text-align:center;margin:4px 0">Tu as la bombe ! Réponds juste pour la passer</h2><p style="text-align:center;font-weight:800;margin:0">${esc(S.q.text)}</p><div class="pad" id="pad">${S.q.answers.map((a, i) => `<button class="k${i}" data-i="${i}"><span class="l">${'ABCD'[i]}</span><span class="t"></span></button>`).join('')}</div>`;
+  [...app.querySelectorAll('.pad .t')].forEach((t, i) => t.textContent = S.q.answers[i]);
+  $('pad').onclick = e => { const b = e.target.closest('button'); if (!b || $('pad').classList.contains('sent')) return; buzz(30); $('pad').classList.add('sent'); b.classList.add('sel'); net.send({ t: 'answer', choice: +b.dataset.i }); };
 }
 // ---------- barre de temps régulière (calculée à chaque image) ----------
 let tEnd = 0, tTot = 1, tSeq = -1;
@@ -326,12 +382,13 @@ function addBlop(fx) {
 function renderReveal(me) {
   const r = S.results.res[me.id];
   if (!r) return center(`<h1>Résultat</h1><p>Regarde la TV !</p>`);
-  const good = S.q.answers[S.q.correct];
+  const q = S.q, mode = q.mode;
+  const good = mode === 'multi' ? (q.correctSet || []).map(i => 'ABCD'[i] + ' — ' + q.answers[i]).join('<br>') : mode === 'ordre' ? (q.order || []).map((t, i) => (i + 1) + '. ' + esc(t)).join('<br>') : mode === 'ecrit' || mode === 'proche' ? esc(q.solution) : 'ABCD'[q.correct] + ' — ' + esc(q.answers[q.correct]);
   buzz(r.ok ? [60, 40, 60] : 250);
   const d = r.delta ? `<div class="delta ${r.delta > 0 ? 'ok' : 'ko'}">${r.delta > 0 ? '+' : ''}${r.delta} points</div>` : '';
   const elim = S.round.type === 'elimination' && !r.ok ? '<p>Tu es éliminé de cette manche.</p>' : '';
   const steal = S.round.type === 'voleur' && S.results.fastest === me.id ? '<p>🥧 Tu es le plus rapide : prépare la tarte !</p>' : '';
-  center(`${bigAv(me, r.ok ? 'joie' : r.answered ? 'triste' : 'surpris')}<div class="result ${r.ok ? 'ok' : 'ko'}">${r.ok ? 'Bonne réponse !' : r.answered ? 'Raté !' : 'Trop tard !'}</div>${d}<p class="muted">La bonne réponse : <b>${'ABCD'[S.q.correct]} — ${esc(good)}</b></p>${r.ok && r.ms != null ? `<p class="muted">Répondu en ${(r.ms / 1000).toFixed(1)} s</p>` : ''}${elim}${steal}`);
+  center(`${bigAv(me, r.ok ? 'joie' : r.answered ? 'triste' : 'surpris')}<div class="result ${(mode === 'proche' ? r.delta > 0 : r.ok) ? 'ok' : 'ko'}">${mode === 'proche' ? (r.delta > 0 ? 'Bien visé !' : r.answered ? 'Trop loin !' : 'Trop tard !') : r.ok ? 'Bonne réponse !' : r.answered ? 'Raté !' : 'Trop tard !'}</div>${d}<p class="muted">${mode === 'proche' ? 'La réponse' : 'La bonne réponse'} : <b>${good}</b></p>${r.given ? `<p class="muted">Ta réponse : <b>${esc(r.given)}</b></p>` : ''}${r.ok && r.ms != null ? `<p class="muted">Répondu en ${(r.ms / 1000).toFixed(1)} s</p>` : ''}${elim}${steal}`);
 }
 function renderSteal(me) {
   const f = S.players.find(p => p.id === S.results.fastest);

@@ -1,0 +1,207 @@
+question;reponse_A;reponse_B;reponse_C;reponse_D;bonne;difficulte;temps;theme
+Lesquels de ces pays sont traversés par le Danube ?;Serbie;Hongrie;Autriche;Pologne;ABC;2;20;Géographie
+Lesquels de ces pays n'ont pas d'accès à la mer ?;Paraguay;Pérou;Mongolie;Bolivie;ACD;2;20;Géographie
+Lesquelles de ces villes sont des capitales ?;Sydney;Canberra;Toronto;Ottawa;BD;2;20;Géographie
+Lesquels de ces pays sont membres de l'Union européenne ?;Croatie;Suisse;Norvège;Irlande;AD;2;20;Géographie
+Lesquels de ces fleuves se jettent dans la Méditerranée ?;Le Nil;Le Rhône;La Loire;L'Èbre;ABD;2;20;Géographie
+Lesquels de ces pays ont l'espagnol comme langue officielle ?;Équateur;Belize;Chili;Brésil;AC;2;20;Géographie
+Lesquelles de ces îles sont françaises ?;Jersey;Malte;Mayotte;La Réunion;CD;2;20;Géographie
+Lesquels de ces pays sont des monarchies ?;Japon;Danemark;Espagne;Portugal;ABC;3;20;Géographie
+Lesquelles de ces villes sont situées sur la Loire ?;Tours;Poitiers;Orléans;Nantes;ACD;2;20;Géographie
+Lesquels de ces départements sont en Bretagne ?;Manche;Côtes-d'Armor;Morbihan;Finistère;BCD;2;20;Géographie
+Lesquels de ces pays sont situés en Océanie ?;Samoa;Fidji;Vanuatu;Brunei;ABC;2;20;Géographie
+Lesquels de ces pays sont frontaliers de l'Allemagne ?;Luxembourg;Tchéquie;Hongrie;Danemark;ABD;3;20;Géographie
+Lesquels de ces pays sont frontaliers de la France métropolitaine ?;Luxembourg;Pays-Bas;Andorre;Monaco;ACD;2;20;Géographie
+Lesquels de ces sommets font partie de l'Himalaya ?;Annapurna;Kangchenjunga;Everest;Aconcagua;ABC;2;20;Géographie
+Lesquels de ces déserts se trouvent en Afrique ?;Gobi;Atacama;Namib;Kalahari;CD;2;20;Géographie
+Lesquelles de ces villes sont en Italie ?;Bologne;Ljubljana;Turin;Trieste;ACD;2;20;Géographie
+Lesquels de ces États font partie des États-Unis ?;Vermont;Alberta;Manitoba;Oregon;AD;2;20;Géographie
+Lesquelles de ces mers bordent la Turquie ?;Mer Méditerranée;Mer Noire;Mer Égée;Mer Caspienne;ABC;2;20;Géographie
+Lesquels de ces pays utilisent l'euro ?;Suède;Slovaquie;Estonie;Pologne;BC;2;20;Géographie
+Lesquels de ces pays se trouvent sur l'équateur ?;Colombie;Indonésie;Égypte;Kenya;ABD;3;20;Géographie
+Lesquels de ces rois ont régné en France ?;Louis XIV;Charles Quint;Henri IV;François Ier;ACD;2;20;Histoire
+Lesquels de ces personnages ont été présidents de la Ve République ?;Pierre Mendès France;Georges Pompidou;Jacques Chirac;Valéry Giscard d'Estaing;BCD;2;20;Histoire
+Lesquels de ces pays faisaient partie de l'Axe pendant la Seconde Guerre mondiale ?;Japon;Italie;Espagne;Allemagne;ABD;2;20;Histoire
+Lesquelles de ces femmes ont été reines de France ?;Élisabeth Ire;Marie-Antoinette;Anne d'Autriche;Catherine de Médicis;BCD;2;20;Histoire
+Lesquelles de ces batailles ont été remportées par Napoléon ?;Iéna;Austerlitz;Waterloo;Wagram;ABD;3;20;Histoire
+Lesquels de ces événements ont eu lieu au XXe siècle ?;La bataille de Verdun;La prise de la Bastille;Le premier pas sur la Lune;La chute du mur de Berlin;ACD;2;20;Histoire
+Lesquels de ces pharaons ont réellement existé ?;Toutânkhamon;Ramsès II;Khéops;Imhotep;ABC;2;20;Histoire
+Lesquels de ces personnages étaient des empereurs romains ?;Néron;Caligula;Spartacus;Hadrien;ABD;2;20;Histoire
+Lesquels de ces pays ont été des colonies britanniques ?;Vietnam;Kenya;Australie;Inde;BCD;2;20;Histoire
+Lesquels de ces explorateurs étaient portugais ?;Magellan;Vasco de Gama;Christophe Colomb;Bartolomeu Dias;ABD;2;20;Histoire
+Lesquels de ces présidents américains ont été assassinés ?;William McKinley;John F. Kennedy;Richard Nixon;Abraham Lincoln;ABD;3;20;Histoire
+Lesquels de ces monuments ont été construits avant l'an 1000 ?;Le Colisée;La tour de Pise;Le Parthénon;Les pyramides de Gizeh;ACD;2;20;Histoire
+Lesquelles de ces guerres ont opposé la France et l'Angleterre ?;La guerre des Malouines;La guerre de Sécession;La guerre de Cent Ans;La guerre de Sept Ans;CD;2;20;Histoire
+Lesquels de ces dirigeants ont dirigé l'URSS ?;Khrouchtchev;Eltsine;Staline;Gorbatchev;ACD;2;20;Histoire
+Lesquels de ces personnages étaient des révolutionnaires français ?;Danton;Mazarin;Robespierre;Marat;ACD;2;20;Histoire
+Lesquelles de ces planètes sont des géantes gazeuses ?;Mars;Vénus;Jupiter;Saturne;CD;2;20;Sciences
+Lesquels de ces animaux sont des mammifères ?;Baleine;Requin;Ornithorynque;Chauve-souris;ACD;2;20;Sciences
+Lesquels de ces éléments sont des gaz nobles ?;Azote;Néon;Argon;Hélium;BCD;2;20;Sciences
+Lesquels de ces os se trouvent dans la jambe ?;Fémur;Tibia;Radius;Péroné;ABD;2;20;Sciences
+Lesquels de ces métaux sont attirés par un aimant ?;Fer;Cuivre;Cobalt;Nickel;ACD;2;20;Sciences
+Lesquels de ces animaux sont des reptiles ?;Tortue;Salamandre;Crocodile;Iguane;ACD;2;20;Sciences
+Lesquels de ces animaux sont des insectes ?;Scarabée;Libellule;Fourmi;Araignée;ABC;2;20;Sciences
+Lesquelles de ces vitamines sont liposolubles ?;Vitamine K;Vitamine D;Vitamine A;Vitamine C;ABC;2;20;Sciences
+Lesquels de ces nombres sont premiers ?;29;51;17;21;AC;2;20;Sciences
+Lesquels de ces organes font partie du système digestif ?;Foie;Poumon;Estomac;Pancréas;ACD;2;20;Sciences
+Lesquels de ces scientifiques ont reçu un prix Nobel ?;Isaac Newton;Albert Einstein;Niels Bohr;Marie Curie;BCD;2;20;Sciences
+Lesquelles de ces planètes possèdent des anneaux ?;Saturne;Uranus;Neptune;Mars;ABC;2;20;Sciences
+Lesquels de ces animaux sont des marsupiaux ?;Wombat;Kangourou;Panda;Koala;ABD;2;20;Sciences
+Lesquelles de ces unités mesurent une énergie ?;Joule;Calorie;Watt;Kilowattheure;ABD;2;20;Sciences
+Lesquels de ces animaux pondent des œufs ?;Ornithorynque;Dauphin;Échidné;Autruche;ACD;3;20;Sciences
+Lesquelles de ces maladies sont causées par un virus ?;Varicelle;Tuberculose;Rougeole;Grippe;ACD;2;20;Sciences
+Lesquels de ces gaz sont des gaz à effet de serre ?;Méthane;Hélium;Vapeur d'eau;Dioxyde de carbone;ACD;2;20;Sciences
+Lesquels de ces arbres sont des conifères ?;Chêne;Sapin;If;Mélèze;BCD;2;20;Nature
+Lesquels de ces animaux sont herbivores ?;Hyène;Bison;Girafe;Hippopotame;BCD;2;20;Nature
+Lesquels de ces fruits sont des agrumes ?;Kumquat;Litchi;Bergamote;Pamplemousse;ACD;2;20;Nature
+Lesquels de ces légumes sont des légumineuses ?;Poireau;Haricot;Pois chiche;Lentille;BCD;2;20;Nature
+Lesquels de ces oiseaux ne savent pas voler ?;Albatros;Émeu;Manchot;Kiwi;BCD;2;20;Nature
+Lesquels de ces animaux vivent en Australie ?;Dingo;Casoar;Okapi;Ornithorynque;ABD;2;20;Nature
+Lesquelles de ces œuvres ont été écrites par Victor Hugo ?;Les Contemplations;Notre-Dame de Paris;Ruy Blas;Germinal;ABC;2;20;Littérature
+Lesquelles de ces pièces sont de Molière ?;Le Misanthrope;Phèdre;L'Avare;Tartuffe;ACD;2;20;Littérature
+Lesquels de ces romans sont d'Émile Zola ?;Germinal;Madame Bovary;L'Assommoir;Nana;ACD;2;20;Littérature
+Lesquelles de ces œuvres sont de Shakespeare ?;Faust;Hamlet;Macbeth;Othello;BCD;2;20;Littérature
+Lesquels de ces auteurs sont des poètes ?;Honoré de Balzac;Charles Baudelaire;Arthur Rimbaud;Paul Verlaine;BCD;2;20;Littérature
+Lesquels de ces personnages sont des créations de Conan Doyle ?;Professeur Moriarty;Sherlock Holmes;Docteur Watson;Hercule Poirot;ABC;2;20;Littérature
+Lesquels de ces auteurs ont reçu le prix Nobel de littérature ?;Marcel Proust;Patrick Modiano;Annie Ernaux;Albert Camus;BCD;2;20;Littérature
+Lesquels de ces romans sont de Jules Verne ?;Michel Strogoff;Vingt Mille Lieues sous les mers;Les Trois Mousquetaires;Le Tour du monde en 80 jours;ABD;2;20;Littérature
+Lesquelles de ces œuvres sont des tragédies de Racine ?;Andromaque;Phèdre;Britannicus;Le Cid;ABC;2;20;Littérature
+Lesquels de ces personnages sont des héros d'Alexandre Dumas ?;D'Artagnan;Edmond Dantès;Athos;Jean Valjean;ABC;2;20;Littérature
+Lesquels de ces peintres sont impressionnistes ?;Pablo Picasso;Claude Monet;Camille Pissarro;Edgar Degas;BCD;2;20;Art
+Lesquelles de ces œuvres sont de Léonard de Vinci ?;La Cène;La Joconde;L'Homme de Vitruve;La Naissance de Vénus;ABC;2;20;Art
+Lesquels de ces musées se trouvent à Paris ?;Centre Pompidou;Musée Rodin;Musée d'Orsay;Le Prado;ABC;2;20;Art
+Lesquels de ces compositeurs sont allemands ?;Chopin;Wagner;Bach;Beethoven;BCD;2;20;Musique
+Lesquels de ces instruments sont des cuivres ?;Trombone;Trompette;Tuba;Clarinette;ABC;2;20;Musique
+Lesquels de ces instruments sont à cordes ?;Contrebasse;Hautbois;Harpe;Violoncelle;ACD;2;20;Musique
+Lesquels de ces groupes sont britanniques ?;Coldplay;Queen;The Beatles;ABBA;ABC;2;20;Musique
+Lesquels de ces chanteurs ont représenté la France à l'Eurovision ?;Patricia Kaas;Amir;Johnny Hallyday;Barbara Pravi;ABD;2;20;Musique
+Lesquelles de ces chansons sont de Jacques Brel ?;Amsterdam;Les Bourgeois;Ne me quitte pas;La Bohème;ABC;2;20;Musique
+Lesquels de ces opéras sont de Mozart ?;Carmen;Don Giovanni;Les Noces de Figaro;La Flûte enchantée;BCD;2;20;Musique
+Lesquels de ces films ont été réalisés par Steven Spielberg ?;Titanic;Jurassic Park;Les Dents de la mer;E.T.;BCD;2;20;Cinéma
+Lesquels de ces films sont des films d'animation Pixar ?;Shrek;Ratatouille;Là-haut;Coco;BCD;2;20;Cinéma
+Lesquels de ces acteurs ont incarné James Bond ?;Sean Connery;Roger Moore;Tom Cruise;Daniel Craig;ABD;2;20;Cinéma
+Lesquels de ces films ont remporté l'Oscar du meilleur film ?;Parasite;The Artist;Avatar;Titanic;ABD;2;20;Cinéma
+Lesquels de ces films sont de Christopher Nolan ?;Interstellar;Inception;Avatar;Oppenheimer;ABD;2;20;Cinéma
+Lesquels de ces acteurs ont joué dans « Intouchables » ?;Jean Dujardin;François Cluzet;Omar Sy;Audrey Fleurot;BCD;2;20;Cinéma
+Lesquels de ces personnages font partie des Avengers ?;Hulk;Thor;Iron Man;Batman;ABC;2;20;Cinéma
+Lesquels de ces films font partie de la saga Star Wars ?;Dune;L'Empire contre-attaque;Le Retour du Jedi;La Menace fantôme;BCD;2;20;Cinéma
+Lesquels de ces réalisateurs sont français ?;Jean-Pierre Jeunet;Pedro Almodóvar;Luc Besson;François Truffaut;ACD;2;20;Cinéma
+Lesquels de ces sports se pratiquent avec une raquette ?;Cricket;Squash;Padel;Badminton;BCD;2;20;Sport
+Lesquels de ces tournois du Grand Chelem se jouent sur dur ?;Open d'Australie;Wimbledon;US Open;Roland-Garros;AC;2;20;Sport
+Lesquels de ces pays ont remporté la Coupe du monde de football ?;Pays-Bas;Angleterre;Uruguay;Espagne;BCD;2;20;Sport
+Lesquelles de ces disciplines font partie du décathlon ?;Lancer du javelot;Triple saut;400 mètres;Saut à la perche;ACD;2;20;Sport
+Lesquels de ces sports se jouent à 11 joueurs par équipe ?;Rugby à XV;Football;Hockey sur gazon;Cricket;BCD;2;20;Sport
+Lesquels de ces clubs sont espagnols ?;Benfica;Valence CF;FC Barcelone;Séville FC;BCD;2;20;Sport
+Lesquelles de ces villes ont accueilli les Jeux olympiques d'été ?;Madrid;Atlanta;Séoul;Sydney;BCD;2;20;Sport
+Lesquels de ces joueurs ont remporté Roland-Garros ?;Rafael Nadal;Novak Djokovic;Yannick Noah;Pete Sampras;ABC;2;20;Sport
+Lesquels de ces sports font partie des sports de combat olympiques ?;Karaté Kyokushin;Lutte;Judo;Taekwondo;BCD;2;20;Sport
+Lesquels de ces coureurs ont remporté le Tour de France au moins cinq fois ?;Bernard Hinault;Eddy Merckx;Laurent Fignon;Miguel Indurain;ABD;2;20;Sport
+Lesquels de ces fromages sont français ?;Reblochon;Comté;Gorgonzola;Roquefort;ABD;2;20;Gastronomie
+Lesquels de ces plats sont d'origine italienne ?;Paella;Tiramisu;Risotto;Osso buco;BCD;2;20;Gastronomie
+Lesquels de ces vins viennent de Bourgogne ?;Pommard;Pauillac;Meursault;Chablis;ACD;2;20;Gastronomie
+Lesquelles de ces épices sont issues de graines ?;Cannelle;Cumin;Coriandre;Moutarde;BCD;2;20;Gastronomie
+Lesquels de ces fromages sont à pâte persillée ?;Bleu d'Auvergne;Camembert;Fourme d'Ambert;Roquefort;ACD;2;20;Gastronomie
+Lesquels de ces desserts sont d'origine française ?;Paris-Brest;Saint-Honoré;Tiramisu;Tarte Tatin;ABD;2;20;Gastronomie
+Lesquels de ces pays sont situés en Amérique centrale ?;Équateur;Nicaragua;Honduras;Costa Rica;BCD;2;20;Géographie
+Lesquels de ces pays sont des îles ou des archipels ?;Uruguay;Madagascar;Philippines;Islande;BCD;2;20;Géographie
+Lesquelles de ces villes sont situées en Suisse ?;Innsbruck;Lugano;Bâle;Lausanne;BCD;2;20;Géographie
+Lesquelles de ces villes sont des préfectures de région ?;Dijon;Rennes;Rouen;Brest;ABC;2;20;Géographie
+Lesquels de ces pays sont traversés par la cordillère des Andes ?;Chili;Pérou;Argentine;Brésil;ABC;2;20;Géographie
+Lesquels de ces volcans sont situés en Italie ?;Etna;Stromboli;Fuji;Vésuve;ABD;2;20;Géographie
+Lesquels de ces pays ont une frontière avec la Chine ?;Thaïlande;Inde;Mongolie;Népal;BCD;2;20;Géographie
+Lesquels de ces lacs se trouvent en Afrique ?;Lac Titicaca;Lac Tanganyika;Lac Victoria;Lac Malawi;BCD;2;20;Géographie
+Lesquelles de ces villes sont traversées par la Seine ?;Reims;Rouen;Troyes;Le Havre;BCD;2;20;Géographie
+Lesquels de ces pays ont le portugais comme langue officielle ?;Guyana;Angola;Cap-Vert;Mozambique;BCD;2;20;Géographie
+Lesquels de ces pays font partie du Royaume-Uni ?;Écosse;Irlande du Nord;Irlande;Pays de Galles;ABD;2;20;Géographie
+Lesquels de ces fleuves traversent l'Allemagne ?;Pô;Elbe;Danube;Rhin;BCD;2;20;Géographie
+Lesquelles de ces régions sont des régions françaises actuelles ?;Limousin;Occitanie;Hauts-de-France;Grand Est;BCD;2;20;Géographie
+Lesquels de ces pays ont un drapeau avec une feuille d'érable ou un arbre ?;Liban;Japon;Canada;Cité du Vatican;AC;2;20;Géographie
+Lesquels de ces personnages étaient des chefs gaulois ou celtes ?;Clovis;Vercingétorix;Ambiorix;Boudicca;BCD;2;20;Histoire
+Lesquels de ces rois appartiennent à la dynastie des Capétiens directs ?;Charlemagne;Saint Louis;Hugues Capet;Philippe Auguste;BCD;2;20;Histoire
+Lesquels de ces pays ont participé au débarquement de Normandie ?;États-Unis;Union soviétique;Royaume-Uni;Canada;ACD;2;20;Histoire
+Lesquelles de ces villes ont été capitales de la France ?;Paris;Lyon;Bordeaux;Vichy;ACD;2;20;Histoire
+Lesquels de ces textes ont été adoptés en France pendant la Révolution ?;Constitution de 1791;Abolition des privilèges;Code civil;Déclaration des droits de l'homme;ABD;2;20;Histoire
+Lesquels de ces hommes ont été Premiers ministres britanniques ?;Tony Blair;Charles de Gaulle;Margaret Thatcher;Winston Churchill;ACD;2;20;Histoire
+Lesquelles de ces civilisations sont précolombiennes ?;Mayas;Aztèques;Mongols;Incas;ABD;2;20;Histoire
+Lesquels de ces pays ont été réunifiés au XXe siècle ?;Allemagne;Yémen;Vietnam;Corée;ABC;2;20;Histoire
+Lesquels de ces personnages ont reçu le prix Nobel de la paix ?;Martin Luther King;Gandhi;Malala Yousafzai;Nelson Mandela;ACD;2;20;Histoire
+Lesquels de ces monuments se trouvent à Rome ?;L'Acropole;La fontaine de Trevi;Le Colisée;Le Panthéon;BCD;2;20;Histoire
+Lesquels de ces objets ont été inventés au XIXe siècle ?;L'ampoule à incandescence;La photographie;Le téléphone;L'imprimerie à caractères mobiles;ABC;2;20;Histoire
+Lesquels de ces personnages étaient des ministres de Louis XIV ?;Fouquet;Louvois;Colbert;Richelieu;ABC;2;20;Histoire
+Lesquels de ces navigateurs ont fait le tour du monde ?;Bougainville;Magellan (son expédition);Francis Drake;Christophe Colomb;ABC;2;20;Histoire
+Lesquels de ces corps célestes sont des planètes naines ?;Pluton;Cérès;Titan;Éris;ABD;2;20;Sciences
+Lesquels de ces animaux sont des cétacés ?;Phoque;Cachalot;Dauphin;Orque;BCD;2;20;Sciences
+Lesquels de ces composants sont présents dans le sang ?;Neurones;Globules rouges;Plasma;Plaquettes;BCD;2;20;Sciences
+Lesquelles de ces grandeurs sont des unités de base du système international ?;Kilogramme;Seconde;Mètre;Litre;ABC;2;20;Sciences
+Lesquels de ces éléments sont des métaux ?;Mercure;Titane;Sodium;Soufre;ABC;2;20;Sciences
+Lesquels de ces nombres sont des carrés parfaits ?;200;225;169;144;BCD;2;20;Sciences
+Lesquelles de ces lunes tournent autour de Jupiter ?;Titan;Europe;Io;Ganymède;BCD;2;20;Sciences
+Lesquels de ces animaux sont des amphibiens ?;Lézard;Grenouille;Salamandre;Triton;BCD;2;20;Sciences
+Lesquelles de ces glandes produisent des hormones ?;Hypophyse;Glandes sudoripares;Glandes surrénales;Thyroïde;ACD;2;20;Sciences
+Lesquels de ces savants étaient français ?;Galilée;Pierre-Simon de Laplace;Antoine Lavoisier;Louis Pasteur;BCD;2;20;Sciences
+Lesquelles de ces énergies sont renouvelables ?;Géothermie;Gaz naturel;Biomasse;Éolien;ACD;2;20;Sciences
+Lesquels de ces mots désignent des triangles ?;Isocèle;Scalène;Équilatéral;Trapèze;ABC;2;20;Sciences
+Lesquels de ces animaux sont des félins ?;Guépard;Hyène;Ocelot;Lynx;ACD;2;20;Nature
+Lesquels de ces animaux hibernent ?;Marmotte;Renard;Loir;Hérisson;ACD;2;20;Nature
+Lesquelles de ces plantes sont toxiques pour l'homme ?;Basilic;Laurier-rose;Belladone;Digitale;BCD;2;20;Nature
+Lesquels de ces animaux sont des rapaces ?;Buse;Héron;Milan;Faucon;ACD;2;20;Nature
+Lesquels de ces chiens sont des races françaises ?;Shih Tzu;Berger de Brie;Dogue de Bordeaux;Épagneul breton;BCD;2;20;Nature
+Lesquels de ces animaux sont des primates ?;Orang-outan;Lémurien;Paresseux;Gibbon;ABD;2;20;Nature
+Lesquels de ces romans sont de Gustave Flaubert ?;Madame Bovary;Salammbô;Bel-Ami;L'Éducation sentimentale;ABD;2;20;Littérature
+Lesquels de ces personnages apparaissent dans « Le Petit Prince » ?;La rose;Le renard;L'allumeur de réverbères;Le lièvre de mars;ABC;2;20;Littérature
+Lesquelles de ces œuvres sont de Jean de La Fontaine ?;Le Petit Chaperon rouge;Le Corbeau et le Renard;Le Lièvre et la Tortue;La Cigale et la Fourmi;BCD;2;20;Littérature
+Lesquels de ces contes ont été écrits par Charles Perrault ?;Cendrillon;Hansel et Gretel;La Belle au bois dormant;Le Petit Poucet;ACD;2;20;Littérature
+Lesquels de ces auteurs sont anglais ?;Jane Austen;Mark Twain;Agatha Christie;Charles Dickens;ACD;2;20;Littérature
+Lesquels de ces romans sont de J. R. R. Tolkien ?;Le Silmarillion;Le Seigneur des anneaux;Le Monde de Narnia;Le Hobbit;ABD;2;20;Littérature
+Lesquels de ces personnages appartiennent à la saga Harry Potter ?;Albus Dumbledore;Gandalf;Hermione Granger;Severus Rogue;ACD;2;20;Littérature
+Lesquels de ces écrivains ont été membres de l'Académie française ?;Marguerite Yourcenar;Jean d'Ormesson;Émile Zola;Victor Hugo;ABD;2;20;Littérature
+Lesquels de ces albums sont des aventures de Tintin ?;Le Lotus bleu;On a marché sur la Lune;Les Bijoux de la Castafiore;Astérix chez les Belges;ABC;2;20;Bande dessinée
+Lesquels de ces personnages viennent d'Astérix ?;Assurancetourix;Panoramix;Abraracourcix;Rantanplan;ABC;2;20;Bande dessinée
+Lesquelles de ces œuvres sont de Vincent van Gogh ?;Le Cri;La Chambre à Arles;La Nuit étoilée;Les Tournesols;BCD;2;20;Art
+Lesquels de ces artistes sont des sculpteurs célèbres ?;Claude Monet;Camille Claudel;Auguste Rodin;Michel-Ange;BCD;2;20;Art
+Lesquels de ces mouvements artistiques sont du XXe siècle ?;Cubisme;Pop art;Surréalisme;Baroque;ABC;2;20;Art
+Lesquels de ces monuments ont été conçus par Gustave Eiffel ou son entreprise ?;L'Arc de triomphe;La structure de la statue de la Liberté;La tour Eiffel;Le viaduc de Garabit;BCD;2;20;Art
+Lesquels de ces chanteurs sont belges ?;Mylène Farmer;Stromae;Jacques Brel;Angèle;BCD;2;20;Musique
+Lesquels de ces chanteurs sont québécois ?;Cœur de pirate;Natasha St-Pier;Garou;Céline Dion;ACD;2;20;Musique
+Lesquelles de ces chansons sont interprétées par Édith Piaf ?;L'Hymne à l'amour;Les Champs-Élysées;Non, je ne regrette rien;La Vie en rose;ACD;2;20;Musique
+Lesquels de ces groupes sont français ?;Téléphone;Muse;Daft Punk;Indochine;ACD;2;20;Musique
+Lesquels de ces musiciens étaient membres des Beatles ?;Mick Jagger;Ringo Starr;Paul McCartney;John Lennon;BCD;2;20;Musique
+Lesquels de ces films sont de Quentin Tarantino ?;Fight Club;Pulp Fiction;Django Unchained;Kill Bill;BCD;2;20;Cinéma
+Lesquels de ces films sont adaptés de romans de Stephen King ?;Psychose;Ça;Shining;Misery;BCD;2;20;Cinéma
+Lesquels de ces acteurs ont joué dans « Les Bronzés » ?;Gérard Jugnot;Michel Blanc;Josiane Balasko;Louis de Funès;ABC;2;20;Cinéma
+Lesquels de ces films sont des films de Hayao Miyazaki ?;Mon voisin Totoro;Princesse Mononoké;Akira;Le Voyage de Chihiro;ABD;2;20;Cinéma
+Lesquels de ces acteurs ont incarné Batman au cinéma ?;Michael Keaton;Henry Cavill;Christian Bale;Ben Affleck;ACD;2;20;Cinéma
+Lesquels de ces films sont de la saga Indiana Jones ?;À la poursuite du diamant vert;Les Aventuriers de l'arche perdue;La Dernière Croisade;Le Temple maudit;BCD;2;20;Cinéma
+Lesquels de ces films ont été réalisés par Luc Besson ?;Le Cinquième Élément;Léon;Amélie Poulain;Le Grand Bleu;ABD;2;20;Cinéma
+Lesquelles de ces séries ont été diffusées sur Netflix en premier ?;Squid Game;Stranger Things;Mercredi;La Casa de papel;ABC;2;20;Séries TV
+Lesquels de ces personnages apparaissent dans « Friends » ?;Joey;Sheldon;Chandler;Phoebe;ACD;2;20;Séries TV
+Lesquelles de ces séries sont françaises ?;Dark;Lupin;HPI;Kaamelott;BCD;2;20;Séries TV
+Lesquels de ces jeux vidéo ont été créés par Nintendo ?;Metroid;Sonic;The Legend of Zelda;Super Mario Bros.;ACD;2;20;Jeux vidéo
+Lesquels de ces personnages viennent de l'univers Pokémon ?;Salamèche;Rondoudou;Kirby;Pikachu;ABD;2;20;Jeux vidéo
+Lesquelles de ces consoles ont été fabriquées par Sony ?;PlayStation 2;Dreamcast;PS Vita;PSP;ACD;2;20;Jeux vidéo
+Lesquels de ces sports se jouent avec un ballon ovale ?;Handball;Football australien;Football américain;Rugby;BCD;2;20;Sport
+Lesquels de ces pays ont déjà organisé la Coupe du monde de football ?;Corée du Sud;Qatar;Australie;Mexique;ABD;2;20;Sport
+Lesquels de ces sports font partie du triathlon ?;Aviron;Natation;Cyclisme;Course à pied;BCD;2;20;Sport
+Lesquels de ces athlètes sont des nageurs ?;Léon Marchand;Florent Manaudou;Michael Phelps;Usain Bolt;ABC;2;20;Sport
+Lesquels de ces joueurs ont remporté le Ballon d'or ?;Zinédine Zidane;Lionel Messi;Thierry Henry;Karim Benzema;ABD;2;20;Sport
+Lesquels de ces sports se pratiquent sur la glace ?;Bobsleigh à roulettes;Curling;Hockey;Patinage de vitesse;BCD;2;20;Sport
+Lesquels de ces circuits accueillent un Grand Prix de Formule 1 ?;Monaco;Silverstone;Le Mans (24 Heures);Monza;ABD;2;20;Sport
+Lesquelles de ces équipes jouent en NBA ?;Celtics;Bulls;Yankees;Lakers;ABD;2;20;Sport
+Lesquels de ces sportifs français sont des judokas ?;David Douillet;Clarisse Agbegnenou;Tony Parker;Teddy Riner;ABD;2;20;Sport
+Lesquelles de ces spécialités sont alsaciennes ?;Choucroute;Kouglof;Baeckeoffe;Aligot;ABC;2;20;Gastronomie
+Lesquels de ces plats sont japonais ?;Kimchi;Tempura;Sushi;Ramen;BCD;2;20;Gastronomie
+Lesquels de ces aliments sont des produits laitiers ?;Crème fraîche;Mayonnaise;Beurre;Yaourt;ACD;2;20;Gastronomie
+Lesquelles de ces boissons sont alcoolisées ?;Kir;Pastis;Orgeat;Calvados;ABD;2;20;Gastronomie
+Lesquels de ces fromages sont au lait de chèvre ?;Crottin de Chavignol;Cantal;Sainte-Maure de Touraine;Valençay;ACD;2;20;Gastronomie
+Lesquels de ces cocktails contiennent du rhum ?;Mojito;Margarita;Piña colada;Daïquiri;ACD;2;20;Gastronomie
+Lesquelles de ces sauces sont à base d'émulsion ?;Béarnaise;Hollandaise;Béchamel;Mayonnaise;ABD;2;20;Gastronomie
+Lesquels de ces mots sont des palindromes ?;Robot;Kayak;Radar;Rotor;BCD;2;20;Langue
+Lesquels de ces mots s'écrivent avec un accent circonflexe ?;Château;Cyprès;Hôpital;Forêt;ACD;2;20;Langue
+Lesquels de ces mots sont des noms féminins ?;Oasis;Autoroute;Pétale;Écritoire;ABD;2;20;Langue
+Lesquelles de ces langues sont des langues romanes ?;Portugais;Roumain;Catalan;Grec;ABC;2;20;Langue
+Lesquelles de ces langues s'écrivent avec l'alphabet cyrillique ?;Serbe;Grec;Russe;Bulgare;ACD;2;20;Langue
+Lesquelles de ces fêtes sont des jours fériés en France ?;L'Ascension;Le 11 novembre;La Saint-Valentin;Le 8 mai;ABD;2;20;Culture générale
+Lesquels de ces symboles sont des symboles associés à la République française ?;Le drapeau tricolore;Le coq gaulois;Marianne;La fleur de lys;ABC;2;20;Culture générale
+Lesquelles de ces pièces de monnaie existent en euros ?;2 euros;50 centimes;25 centimes;2 centimes;ABD;2;20;Culture générale
+Lesquels de ces signes font partie du zodiaque ?;Capricorne;Dragon;Verseau;Sagittaire;ACD;2;20;Culture générale
+Lesquels de ces jeux se jouent avec des cartes ?;Tarot;Échecs;Belote;Bridge;ACD;2;20;Culture générale
