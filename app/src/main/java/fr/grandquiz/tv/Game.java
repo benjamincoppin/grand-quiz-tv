@@ -92,7 +92,7 @@ public class Game {
             JSONObject p = packs.optJSONObject(i);
             // thème spécial : seules ses questions ; sinon les packs spéciaux sont exclus
             if (!special.isEmpty()) { if (!(p.optBoolean("special") && p.optString("id").equals(special))) continue; }
-            else { if (p.optBoolean("special")) continue; if (!setPacks.isEmpty() && !setPacks.contains(p.optString("id"))) continue; }
+            else { if (p.optBoolean("special")) continue; if (!setPacks.isEmpty() && !setPacks.contains(p.optString("id")) && p.optString("mode", "").isEmpty()) continue; }
             JSONArray qs = p.optJSONArray("questions"); String mode = p.optString("mode", "");
             if (!mode.isEmpty()) { if (!special.isEmpty() || !MODES.contains(mode)) continue;
                 List<JSONObject> ml = mpool.computeIfAbsent(mode, k -> new ArrayList<>());
@@ -439,6 +439,10 @@ return Arrays.asList(100, 200, 300);
         s.put("remaining", rem); s.put("counting", counting);
         if (eventLine != null) s.put("event", new JSONObject().put("line", eventLine)); else s.put("event", JSONObject.NULL);
         JSONObject st = new JSONObject(); st.put("packs", new JSONArray(setPacks)); st.put("perRound", perRound); st.put("rounds", new JSONArray(setRounds)); st.put("themeChoice", themeChoice); st.put("special", special); st.put("bonus", bonusOn); st.put("randomRounds", randomRounds);
+        JSONObject mc = new JSONObject(); JSONArray all = store.packs;
+        for (int i = 0; all != null && i < all.length(); i++) { JSONObject p = all.optJSONObject(i); String md = p.optString("mode", ""); JSONArray qs = p.optJSONArray("questions");
+            if (!md.isEmpty() && !p.optBoolean("special")) mc.put(md, mc.optInt(md, 0) + (qs == null ? 0 : qs.length())); }
+        st.put("modeCounts", mc);
         s.put("hotspot", hotspotJson());
         s.put("settings", st);
         s.put("theme", theme == null ? JSONObject.NULL : theme);

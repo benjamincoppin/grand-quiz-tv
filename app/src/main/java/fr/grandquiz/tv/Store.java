@@ -46,7 +46,8 @@ public class Store {
             if (first) installDefaults();
             packs = new JSONArray(readFile(packsFile));
             boolean hasShared = false; for (int i = 0; i < packs.length(); i++) if (packs.optJSONObject(i).optBoolean("shared")) hasShared = true;
-            if (!hasShared) loadBundledShared();
+            boolean hasModes = false; for (int i = 0; i < packs.length(); i++) if (!packs.optJSONObject(i).optString("mode", "").isEmpty()) hasModes = true;
+            if (!hasShared || !hasModes) loadBundledShared();
         } catch (Exception e) { packs = new JSONArray(); }
         try { config = cfgFile.exists() ? new JSONObject(readFile(cfgFile)) : new JSONObject(); } catch (Exception e) { config = new JSONObject(); }
         if (!config.has("password")) { try { config.put("password", "quiz"); } catch (Exception ignored) { } saveConfig(); }
