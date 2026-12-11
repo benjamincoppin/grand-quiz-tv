@@ -35,7 +35,7 @@ public class Game {
         ROUNDS.put("proche", new String[]{"Au plus proche", "y5"});
         ROUNDS.put("finale", new String[]{"La grande finale", "x5"});
     }
-    static final int STEAL = 200, F_BONUS = 200, F_GOOD = 80, F_BAD = 80, F_TIME = 10, F_SOLO = 15;
+    static final int STEAL = 200, F_BONUS = 200, F_GOOD = 80, F_BAD = 300, F_TIME = 10, F_SOLO = 15;
     static final List<String> ITEMS = Arrays.asList("bombe", "blop", "grignotteur", "foire");
     static final Random R = new Random();
 
@@ -173,9 +173,9 @@ public class Game {
         if (t.equals("mise")) {
             phase = "bet"; eventLine = "x8";
             for (Player p : active()) p.bet = betOptions(p).get(0);
-            after(12000, this::readQuestion); sync();
+            after(12000, this::prepOrRead); sync();
         } else if (t.equals("finale")) finaleQuestion();
-        else readQuestion();
+        else prepOrRead();
     }
     /** Prépare la question courante selon le type de manche. */
     void loadQ(JSONObject src) {
@@ -252,6 +252,13 @@ public class Game {
     }
     List<Integer> betOptions(Player p) {
 return Arrays.asList(100, 200, 300);
+    }
+    static final int PREP_MS = 6000;
+    /** Quelques secondes avant chaque question pour jouer ses bonus et malus. */
+    void prepOrRead() {
+        boolean any = false; if (bonusOn) for (Player p : active()) if (!p.items.isEmpty() && canAnswer(p)) any = true;
+        if (!any) { readQuestion(); return; }
+        phase = "prep"; counting = false; eventLine = null; after(PREP_MS, this::readQuestion); sync();
     }
     void readQuestion() {
         phase = "answer"; seq++; eventLine = null; counting = false; t0 = System.currentTimeMillis(); qtotal = 0;
@@ -350,7 +357,7 @@ return Arrays.asList(100, 200, 300);
         after(5000, this::nextQuestion); sync();
     }
     void onItem(Player p, String item, String target) {
-        if (!phase.equals("answer") || isFinale() || p.usedItem || !p.items.contains(item)) return;
+        if (!(phase.equals("answer") || phase.equals("prep")) || isFinale() || p.usedItem || !p.items.contains(item)) return;
         if (item.equals("foire")) { p.foire = true; target = p.id; }
         else { Player tp = players.get(target); if (tp == null || tp.id.equals(p.id) || tp.spectator || !canAnswer(tp) || ans.containsKey(tp.id)) return; fx.computeIfAbsent(tp.id, k -> new ArrayList<>()).add(item); }
         p.items.remove(item); p.usedItem = true;
@@ -458,7 +465,7 @@ return Arrays.asList(100, 200, 300);
             if (phase.equals("boom")) b.put("pen", active().size() == 1 ? 200 : BOOM);
             s.put("bomb", b);
         }
-        if (hasQ && !phase.equals("bet")) {
+        if (hasQ && !phase.equals("bet") && !phase.equals("prep")) {
             JSONObject q = new JSONObject(); String mt = ri >= 0 && ri < rounds.size() ? roundType() : "classique";
             q.put("text", qsrc.optString("text")); q.put("answers", new JSONArray(qanswers)); q.put("time", qtime); q.put("mode", MODES.contains(mt) ? mt : "qcm"); q.put("unit", qunit);
             for (String k : new String[]{"image", "audio", "tts", "theme"}) q.put(k, qsrc.optString(k)); q.put("difficulty", qsrc.optInt("difficulty", 1));
@@ -477,7 +484,7 @@ return Arrays.asList(100, 200, 300);
         }
         if (phase.equals("boom") && results != null) { JSONObject res = new JSONObject(); for (Map.Entry<String, Res> e : results.entrySet()) res.put(e.getKey(), new JSONObject().put("ok", false).put("answered", false).put("choice", -1).put("delta", e.getValue().delta)); s.put("results", new JSONObject().put("res", res).put("fastest", JSONObject.NULL).put("nRight", 0)); }
         if (phase.equals("bet") && hasQ) s.put("betTheme", qsrc.optString("theme"));
-        s.put("items", (phase.equals("answer") || phase.equals("reveal")) ? new JSONArray(itemLog) : new JSONArray());
+        s.put("items", (phase.equals("answer") || phase.equals("reveal") || phase.equals("prep")) ? new JSONArray(itemLog) : new JSONArray());
         s.put("podiumOrder", podiumOrder == null ? JSONObject.NULL : new JSONArray(podiumOrder));
         return s;
     }
@@ -576,7 +583,8 @@ return Arrays.asList(100, 200, 300);
                             case "round": fn = this::startTheme; break;
                             case "theme": fn = () -> chooseTheme(pick(themeOptions)); break;
                             case "themeChosen": case "reveal": case "stolen": fn = this::nextQuestion; break;
-                            case "bet": fn = this::readQuestion; break;
+                            case "bet": fn = this::prepOrRead; break;
+                            case "prep": fn = this::readQuestion; break;
                             case "answer": fn = isFinale() ? this::finaleReveal : this::reveal; break; case "bomb": fn = this::explode; break;
                             case "steal": fn = this::endSteal; break;
                         }

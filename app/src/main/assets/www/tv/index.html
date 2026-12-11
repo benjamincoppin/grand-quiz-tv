@@ -594,6 +594,11 @@ function render(s) {
   if (s.round?.type === 'finale' && ['answer', 'reveal'].includes(ph)) renderLadder(s, changed);
   else if (['question', 'answer', 'reveal', 'steal', 'stolen'].includes(ph)) renderQuestion(s, changed, newEvent);
   else if (ph === 'bomb' || ph === 'boom') renderBomb(s, changed);
+  else if (ph === 'prep' && changed) {
+    show('v-q'); $('goodans').innerHTML = ''; setT($('qInfo'), 'La question arrive dans quelques secondes…');
+    $('qText').textContent = '🎁 Bonus et malus : c’est le moment de les jouer sur vos téléphones !'; $('qImg').hidden = true;
+    setPose('c_pose_cool'); banner('🎁 Bonus et malus : 6 secondes !', 2400); SFX.whoosh();
+  }
   if (ph !== 'bomb') clearInterval(tickT2);
   document.querySelectorAll('.pod.holder').forEach(e => { if (ph !== 'bomb' || e.dataset.id !== s.bomb?.holder) e.classList.remove('holder'); });
   renderItems(s);
