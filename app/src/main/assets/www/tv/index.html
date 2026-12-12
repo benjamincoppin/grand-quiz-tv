@@ -271,11 +271,30 @@ html.offline #stage::after{content:"Connexion au serveur…";position:absolute;i
 .lane.out{filter:grayscale(1) brightness(.5)}
 .lane.ok{box-shadow:inset 0 0 0 6px #21b866}.lane.ko{box-shadow:inset 0 0 0 6px #e8384f}
 .fq{background:linear-gradient(180deg,#fff,#e8e4ff);color:var(--ink);border-radius:26px;padding:16px 30px;font-size:42px;font-weight:800;text-align:center;box-shadow:0 8px 0 #a99ff0;min-height:90px}
+/* ===== plateau 3D pré-calculé ===== */
+#set3d{position:absolute;inset:0;z-index:0;overflow:hidden;background:#05040f}
+#set3d .shot{position:absolute;inset:0;opacity:0;transform:scale(1.07);transition:opacity .8s ease,transform 1.1s cubic-bezier(.2,.7,.2,1);will-change:opacity,transform}
+#set3d .shot.on{opacity:1;transform:none}
+#set3d img{position:absolute;inset:0;width:100%;height:100%;display:block}
+#set3d img.b{animation:chase 1.1s steps(1) infinite;will-change:opacity}
+@keyframes chase{50%{opacity:0}}
+#stage.s3d .led,#stage.s3d .wave,#stage.s3d .beam,#stage.s3d .spot,#stage.s3d .bulbs{display:none}
+#stage.s3d .floor{height:300px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.55))}
+/* plan « écran » : la question s'affiche sur le grand écran du décor */
+#stage.shotB #v-q{position:relative}
+#stage.shotB #v-q .qhead{display:none}
+#stage.shotB #v-q .qcard{position:absolute;left:238px;top:39px;width:862px;height:277px;min-height:0;margin:0;box-sizing:border-box;padding:18px 30px;background:radial-gradient(ellipse at 50% 40%,rgba(40,90,255,.35),rgba(5,15,80,.25));color:#fff;border-radius:6px;box-shadow:none;font-size:var(--qf,56px);text-shadow:0 0 18px rgba(120,170,255,.9),0 3px 0 rgba(0,0,30,.8)}
+#stage.shotB #v-q .timer{position:absolute;left:238px;top:330px;width:862px;height:18px}
+#stage.shotB #goodans{position:absolute;left:60px;right:0;top:372px}
+#stage.shotB #qInfo{position:absolute;left:60px;right:0;top:500px;text-align:center}
+#stage.shotB .goodans{font-size:46px;padding:14px 30px}
+#stage.s3d #onair{z-index:7}
 /* qualité adaptative : allégée si la TV peine */
 #stage.lite .wave,#stage.lite .spot{display:none}
 #stage.lite .led,#stage.lite .beam,#stage.lite .bulbs,#stage.lite #onair{animation:none}
 #stage.lite .pod .avw svg,#stage.lite #fig img{filter:none}
 #stage.ultra .beam,#stage.ultra .led{display:none}
+#stage.ultra #set3d img.b{animation:none;opacity:0}
 #stage.ultra .pod .avw,#stage.ultra #fig,#stage.ultra #host,#stage.ultra .rbadge::before,#stage.ultra #logo .rays{animation:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -369,7 +388,29 @@ function fit() {
 }
 addEventListener('resize', fit); addEventListener('load', fit); fit(); setTimeout(fit, 300); setTimeout(fit, 1500);
 const $ = id => document.getElementById(id);
-{ const cam = document.createElement('div'); cam.id = 'cam'; [...stage.children].forEach(c => { if (c.id !== 'unlock') cam.appendChild(c); }); stage.prepend(cam); }
+{ const cam = document.createElement('div'); cam.id = 'cam'; [...stage.children].forEach(c => { if (c.id !== 'unlock') cam.appendChild(c); }); stage.prepend(cam);
+  const s3 = document.createElement('div'); s3.id = 's3dwrap'; s3.innerHTML = '<div id="set3d"></div>'; cam.prepend(s3.firstChild); }
+// ---------- plateau 3D : 4 angles de caméra pré-calculés ----------
+const SHOTS = ['A', 'B', 'C', 'D'], SHOT_IMG = {};
+SHOTS.forEach(k => [0, 1].forEach(a => { const i = new Image(); i.src = `/set/${k}${a}.webp`; SHOT_IMG[k + a] = i; }));
+let curShot = '';
+function setShot(k) {
+  if (k === curShot) return; curShot = k;
+  stage.classList.add('s3d'); SHOTS.forEach(x => stage.classList.toggle('shot' + x, x === k));
+  const box = $('set3d'), layer = document.createElement('div'); layer.className = 'shot';
+  layer.innerHTML = `<img src="/set/${k}0.webp" alt=""><img class="b" src="/set/${k}1.webp" alt="">`;
+  box.appendChild(layer); requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add('on')));
+  setTimeout(() => { while (box.children.length > 1) box.firstChild.remove(); }, 1300);
+}
+function shotFor(s) {
+  const ph = s.phase, t = s.round?.type;
+  if (t === 'finale' && ['answer', 'reveal'].includes(ph)) return 'A';
+  if (['prep', 'question', 'answer', 'reveal', 'bet'].includes(ph)) return 'B';
+  if (ph === 'steal' || ph === 'stolen') return 'C';
+  if (ph === 'bomb' || ph === 'boom' || ph === 'theme' || ph === 'themeChosen') return 'D';
+  if (ph === 'round') return (s.round?.index || 0) % 2 ? 'D' : 'C';
+  return 'A';
+}
 const SP = n => '/sprites/' + n + '.png';
 
 // ---------- son ----------
@@ -546,6 +587,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 function show(id) { document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id)); }
 
 function render(s) {
+  try { setShot(shotFor(s)); } catch (e) { }
   try { renderNet(s); } catch (e) { }
   prev = S; S = s;
   const ph = s.phase, changed = !prev || prev.phase !== ph || prev.seq !== s.seq || (prev.round && s.round && prev.round.qi !== s.round.qi);
@@ -786,7 +828,7 @@ function renderQuestion(s, changed, newEvent) {
     lastSetup = s.seq;
     $('qRound').textContent = `${s.round.name} · question ${s.round.qi + 1}${s.round.type === 'finale' ? '' : ' / ' + s.round.qn}`;
     $('qTheme').textContent = q.theme || 'Culture générale'; $('qTheme').style.display = q.theme ? '' : 'none';
-    $('qText').textContent = q.text; const qc = document.querySelector('.qcard'); qc.style.animation = 'none'; void qc.offsetWidth; qc.style.animation = '';
+    $('qText').textContent = q.text; const qn = q.text.length; $('qText').parentElement.style.setProperty('--qf', qn > 110 ? '40px' : qn > 80 ? '46px' : qn > 55 ? '50px' : '56px'); const qc = document.querySelector('.qcard'); qc.style.animation = 'none'; void qc.offsetWidth; qc.style.animation = '';
     $('qImg').hidden = !q.image; if (q.image) $('qImg').src = '/media/' + q.image;
     $('tbar').style.transition = 'none'; $('tbar').style.transform = 'scaleX(1)';
     $('goodans').innerHTML = ''; $('qInfo').textContent = 'Écoutez bien la question…';
