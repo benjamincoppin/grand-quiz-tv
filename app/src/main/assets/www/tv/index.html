@@ -273,20 +273,39 @@ html.offline #stage::after{content:"Connexion au serveur…";position:absolute;i
 .fq{background:linear-gradient(180deg,#fff,#e8e4ff);color:var(--ink);border-radius:26px;padding:16px 30px;font-size:42px;font-weight:800;text-align:center;box-shadow:0 8px 0 #a99ff0;min-height:90px}
 /* ===== plateau 3D pré-calculé ===== */
 #set3d{position:absolute;inset:0;z-index:0;overflow:hidden;background:#05040f}
-#set3d .shot{position:absolute;inset:0;opacity:0;transform:scale(1.07);transition:opacity .8s ease,transform 1.1s cubic-bezier(.2,.7,.2,1);will-change:opacity,transform}
-#set3d .shot.on{opacity:1;transform:none}
+#set3d .shot{position:absolute;inset:0;opacity:0;transition:opacity .45s ease;will-change:opacity}
+#set3d .shot.on{opacity:1}
 #set3d img{position:absolute;inset:0;width:100%;height:100%;display:block}
 #set3d img.b{animation:chase 1.1s steps(1) infinite;will-change:opacity}
 @keyframes chase{50%{opacity:0}}
 #stage.s3d .led,#stage.s3d .wave,#stage.s3d .beam,#stage.s3d .spot,#stage.s3d .bulbs{display:none}
 #stage.s3d .floor{height:300px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.55))}
+/* personnages posés dans le décor : perspective de la caméra, ombre, reflet au sol, lumière du plateau */
+#hostw{position:absolute;inset:0;z-index:3;pointer-events:none;transform-origin:265px 1070px}
+#hostw #host{pointer-events:auto}
+#hostw,#bar{transition:opacity .3s}
+#stage.cut #hostw,#stage.cut #bar{opacity:0;transition:opacity .14s}
+#stage.s3d #hostw{transform:translate(var(--hx,0),var(--hy,0)) scale(var(--hs,1))}
+#stage.s3d #host .glow{bottom:-14px;left:70px;right:70px;height:46px;background:radial-gradient(closest-side,rgba(0,0,0,.75),rgba(0,0,0,0))}
+#stage.s3d #fig img{filter:drop-shadow(0 0 7px rgba(90,150,255,.55))}
+#stage.s3d #fig{-webkit-box-reflect:below -4px linear-gradient(transparent 74%,rgba(255,255,255,.2))}
+#stage.s3d #bar{left:0;right:0;top:0;bottom:0;height:auto;display:block}
+#stage.s3d.nobar #bar{display:none}
+#stage.s3d .pod{position:absolute;left:0;top:0;transform-origin:50% 100%;transform:translate(var(--x,0),var(--y,0)) scale(var(--s,1));animation:podFade .7s backwards;-webkit-box-reflect:below 2px linear-gradient(transparent 60%,rgba(255,255,255,.22))}
+@keyframes podFade{from{opacity:0}}
+#stage.s3d .pod .desk{transform:perspective(900px) rotateY(var(--ry,0deg));transform-origin:50% 100%}
+#stage.s3d .pod .shd{position:absolute;left:-8%;right:-8%;bottom:-18px;height:38px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.75),rgba(0,0,0,0))}
+#stage.s3d .pod .avw svg{filter:drop-shadow(0 0 6px rgba(90,150,255,.7))}
+.pod .shd{display:none}#stage.s3d .pod .shd{display:block}
+#stage.lite .pod,#stage.lite #fig{-webkit-box-reflect:unset}
+#stage.s3d.lite .pod .avw svg,#stage.s3d.lite #fig img{filter:none}
 /* plan « écran » : la question s'affiche sur le grand écran du décor */
 #stage.shotB #v-q{position:relative}
 #stage.shotB #v-q .qhead{display:none}
-#stage.shotB #v-q .qcard{position:absolute;left:238px;top:39px;width:862px;height:277px;min-height:0;margin:0;box-sizing:border-box;padding:18px 30px;background:radial-gradient(ellipse at 50% 40%,rgba(40,90,255,.35),rgba(5,15,80,.25));color:#fff;border-radius:6px;box-shadow:none;font-size:var(--qf,56px);text-shadow:0 0 18px rgba(120,170,255,.9),0 3px 0 rgba(0,0,30,.8)}
-#stage.shotB #v-q .timer{position:absolute;left:238px;top:330px;width:862px;height:18px}
-#stage.shotB #goodans{position:absolute;left:60px;right:0;top:372px}
-#stage.shotB #qInfo{position:absolute;left:60px;right:0;top:500px;text-align:center}
+#stage.shotB #v-q .qcard{position:absolute;left:var(--sl);top:var(--st);width:var(--sw);height:var(--sh);min-height:0;margin:0;box-sizing:border-box;padding:18px 30px;background:radial-gradient(ellipse at 50% 40%,rgba(40,90,255,.35),rgba(5,15,80,.25));color:#fff;border-radius:6px;box-shadow:none;font-size:var(--qf,56px);text-shadow:0 0 18px rgba(120,170,255,.9),0 3px 0 rgba(0,0,30,.8)}
+#stage.shotB #v-q .timer{position:absolute;left:var(--sl);top:calc(var(--st) + var(--sh) + 14px);width:var(--sw);height:18px}
+#stage.shotB #goodans{position:absolute;left:60px;right:0;top:calc(var(--st) + var(--sh) + 56px)}
+#stage.shotB #qInfo{position:absolute;left:60px;right:0;top:calc(var(--st) + var(--sh) + 190px);text-align:center}
 #stage.shotB .goodans{font-size:46px;padding:14px 30px}
 #stage.s3d #onair{z-index:7}
 /* qualité adaptative : allégée si la TV peine */
@@ -305,7 +324,7 @@ html.offline #stage::after{content:"Connexion au serveur…";position:absolute;i
  <div class="beam" style="left:8%;--bc:rgba(255,90,170,.7);--a1:-28deg;--a2:18deg;--sp:5.5s"></div><div class="beam" style="left:32%;--bc:rgba(90,170,255,.7);--a1:22deg;--a2:-20deg;--sp:7s"></div>
  <div class="beam" style="left:60%;--bc:rgba(255,210,90,.7);--a1:-18deg;--a2:26deg;--sp:6.2s"></div><div class="beam" style="left:84%;--bc:rgba(160,110,255,.7);--a1:24deg;--a2:-26deg;--sp:4.8s"></div>
  <div class="spot l"></div><div class="spot r"></div><div class="floor"></div><div class="bulbs"></div><div id="onair">EN DIRECT</div>
- <div id="host"><div class="glow"></div><div id="fig"><img id="body" src="/sprites/corps/c_presente.png" alt=""></div></div>
+ <div id="hostw"><div id="host"><div class="glow"></div><div id="fig"><img id="body" src="/sprites/corps/c_presente.png" alt=""></div></div></div>
  <div id="bubble"></div>
  <div id="hostbadge"></div>
  <div id="main">
@@ -377,6 +396,7 @@ html.offline #stage::after{content:"Connexion au serveur…";position:absolute;i
 <script src="/shared/net.js"></script>
 <script src="/shared/lines.js"></script>
 <script src="/shared/avatars.js"></script>
+<script src="/set/cams.js"></script>
 <script>
 {
 // ---------- mise à l'échelle 1920×1080 ----------
@@ -400,7 +420,37 @@ function setShot(k) {
   const box = $('set3d'), layer = document.createElement('div'); layer.className = 'shot';
   layer.innerHTML = `<img src="/set/${k}0.webp" alt=""><img class="b" src="/set/${k}1.webp" alt="">`;
   box.appendChild(layer); requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add('on')));
-  setTimeout(() => { while (box.children.length > 1) box.firstChild.remove(); }, 1300);
+  setTimeout(() => { while (box.children.length > 1) box.firstChild.remove(); }, 800);
+  const c = CAMS && CAMS[k];
+  if (c) { const q = c.screen, xs = q.map(p => p[0]), ys = q.map(p => p[1]);   // écran du décor → zone de la question (repère de #main)
+    stage.style.setProperty('--sl', (Math.min(...xs) - 560) + 'px'); stage.style.setProperty('--st', (Math.min(...ys) - 36) + 'px');
+    stage.style.setProperty('--sw', (Math.max(...xs) - Math.min(...xs)) + 'px'); stage.style.setProperty('--sh', (Math.max(...ys) - Math.min(...ys)) + 'px'); }
+  if (curShot && stage.classList.contains('s3d')) { stage.classList.add('cut'); clearTimeout(setShot.t); setShot.t = setTimeout(() => { layout3d(); stage.classList.remove('cut'); }, 150); }
+  else layout3d();
+}
+// projection d'un point du plateau (mètres) vers l'image 1920×1080, avec la caméra du plan rendu par Blender
+const CAMS = window.CAMS || null;
+function proj(c, X, Y, Z) {
+  const v = c.view, x = v[0][0] * X + v[0][1] * Y + v[0][2] * Z + v[0][3], y = v[1][0] * X + v[1][1] * Y + v[1][2] * Z + v[1][3], d = -(v[2][0] * X + v[2][1] * Y + v[2][2] * Z + v[2][3]);
+  return [960 - c.shift[0] + c.fpx * x / d, 540 + c.shift[1] - c.fpx * y / d, d];
+}
+const HOST_M = 1.85, HOST_PX = 700, POD_M = 0.95, POD_H = 340, POD_W_M = 0.59, POD_W = 210, SLOT_MAX = 0.8;
+function layout3d() {
+  const c = CAMS && CAMS[curShot]; if (!c) return;
+  const [hu, hv, hd] = proj(c, c.host[0], c.host[1], 0.06), hs = c.fpx / hd * HOST_M / HOST_PX;   // présentateur sur son disque
+  const hw = $('hostw'); hw.style.setProperty('--hx', (hu - 265) + 'px'); hw.style.setProperty('--hy', (hv - 1070) + 'px'); hw.style.setProperty('--hs', hs.toFixed(4));
+  const pods = [...$('bar').children], n = pods.length; if (!n) return;
+  const [a, b] = c.row, L = Math.hypot(b[0] - a[0], b[1] - a[1]), slot = Math.min(SLOT_MAX, L / n), t0 = .5 - slot * n / L / 2;
+  const e0 = proj(c, a[0], a[1], c.riser), e1 = proj(c, b[0], b[1], c.riser);
+  // orientation de l'estrade vue par la caméra → légère rotation des pupitres
+  const ry = Math.max(-35, Math.min(35, Math.atan2(e1[2] - e0[2], Math.hypot(b[0] - a[0], b[1] - a[1])) * 180 / Math.PI));
+  const wpx = Math.min(POD_W, Math.round(slot * .92 / POD_W_M * POD_W));
+  pods.forEach((el, i) => {
+    const t = t0 + (i + .5) * slot / L, X = a[0] + (b[0] - a[0]) * t, Y = a[1] + (b[1] - a[1]) * t;
+    const [u, v, d] = proj(c, X, Y, c.riser), sc = c.fpx / d * POD_M / POD_H;
+    el.style.setProperty('--w', wpx + 'px'); el.style.setProperty('--x', (u - wpx / 2).toFixed(1) + 'px'); el.style.setProperty('--y', (v - POD_H).toFixed(1) + 'px');
+    el.style.setProperty('--s', sc.toFixed(4)); el.style.setProperty('--ry', ry.toFixed(1) + 'deg'); el.style.zIndex = 1000 - Math.round(d * 20);
+  });
 }
 function shotFor(s) {
   const ph = s.phase, t = s.round?.type;
@@ -749,7 +799,7 @@ function renderBar(s) {
     if (!el) {
       el = document.createElement('div'); el.className = 'pod';
       el.style.setProperty('--bd', (-Math.random() * 4).toFixed(2) + 's');
-      el.innerHTML = `<div class="spotc"></div><div class="avw"></div><div class="lamp"></div><div class="desk"><div class="scr" data-v="0">0</div><div class="plate"></div></div><div class="dz"></div><div class="cz"></div>`;
+      el.innerHTML = `<div class="shd"></div><div class="spotc"></div><div class="avw"></div><div class="lamp"></div><div class="desk"><div class="scr" data-v="0">0</div><div class="plate"></div></div><div class="dz"></div><div class="cz"></div>`;
       el.dataset.id = p.id; pods[p.id] = el; bar.appendChild(el); if (unlocked && s.phase === 'lobby') SFX.join();
     }
     if (bar.children[i] !== el) bar.insertBefore(el, bar.children[i]);
@@ -771,6 +821,7 @@ function renderBar(s) {
     setH(el.querySelector('.dz'), showD && r && r.delta ? `<div class="d ${r.delta > 0 ? 'p' : 'm'}">${r.delta > 0 ? '+' : ''}${r.delta}</div>` : '');
     setH(el.querySelector('.cz'), (s.phase === 'scores') && sorted[0]?.id === p.id && p.score > 0 ? CROWN : '');
   });
+  if (stage.classList.contains('s3d')) layout3d();
 }
 // ---------- animations ----------
 function wipe() { const w = $('wipe'); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); SFX.whoosh(); }
