@@ -114,6 +114,17 @@ body.hasinst.ios #app{padding-bottom:170px}
 .gauge{font-size:64px;font-weight:800;color:var(--gold);line-height:1;text-align:center;font-variant-numeric:tabular-nums}
 .rank{font-size:80px;font-weight:800;color:var(--gold);line-height:1}
 html.offline body::before{content:"Reconnexion…";position:fixed;top:0;left:0;right:0;background:#e8384f;text-align:center;padding:6px;z-index:9;font-weight:800}
+
+.pq{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 14px;font-weight:800;font-size:19px;line-height:1.25;text-align:center;margin:6px 0 8px}
+.pad.view button{opacity:.88;pointer-events:none}
+.pad.fin,.pad.view{min-height:0;gap:8px}.pad.fin button,.pad.view button{min-height:58px;padding:6px 14px;font-size:19px}.pad.fin .l,.pad.view .l{width:42px;height:42px;font-size:24px}
+.bombhead{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;text-align:center;margin:4px 0}
+.bombhead b{font-size:20px}.bombmini{font-size:40px;display:inline-block;animation:bshk .25s linear infinite}
+.gauge.sm{font-size:40px}
+.fstand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 2px}
+.fstand span{display:flex;align-items:center;gap:6px;background:rgba(10,6,40,.6);border:2px solid var(--c);border-radius:999px;padding:3px 10px 3px 3px;font-size:14px}
+.fstand span i{width:28px;height:28px;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.12);display:block}.fstand span i svg{width:100%;height:100%}
+.fstand span em{font-style:normal;font-weight:800;color:#ffd23f}.fstand span.me{background:rgba(255,210,63,.22)}.fstand span.out{opacity:.45}
 </style>
 </head>
 <body>
@@ -339,8 +350,14 @@ function renderPrep(me) {
 function renderListen(me) {
   if (!ME.canAnswer) return center(S.round.type === 'finale' ? `${bigAv(me, 'triste')}<h1>Tombé de l’échelle !</h1><p>Tu es éliminé de la finale. Regarde les autres !</p>` : `<h1>Éliminé</h1><p>Tu ne peux plus répondre dans cette manche. Encourage les autres !</p>`);
   const fin = S.round.type === 'finale';
+  if (fin) { app.innerHTML = `<div class="gauge sm" id="gauge">▲ ${me.level}</div>${finStand()}${S.q?.text ? `<div class="pq">${esc(S.q.text)}</div>` : ''}<p class="muted" style="text-align:center">Les réponses arrivent !</p>`; return; }
   app.innerHTML = `${itemsBar(me)}<div class="center"><div style="font-size:70px">${fin ? '👀' : '📺'}</div><h1>${fin ? 'Lis la question sur la TV' : 'Écoute la question…'}</h1><p class="muted">${fin ? 'Les réponses arrivent !' : 'Les réponses arrivent après la lecture.'}</p>${ME.items?.length && !ME.usedItem && !fin ? '<p class="muted">C’est le moment d’envoyer un malus !</p>' : ''}</div>`;
   bindItems(me);
+}
+// finale : petit classement des échelles, mis à jour en continu
+function finStand() { return `<div class="fstand" id="fstand">${finStandInner()}</div>`; }
+function finStandInner() {
+  return [...S.players].filter(p => !p.spectator).sort((a, b) => (a.out - b.out) || b.level - a.level).map(p => `<span class="${p.id === myId ? 'me' : ''} ${p.out ? 'out' : ''}" style="--c:${esc(p.color || '#fff')}"><i>${window.AVATAR_SVG ? AVATAR_SVG(p.avatar, p.out ? 'triste' : 'neutre') : ''}</i><b>${esc(p.name)}</b><em>${p.out ? '✖' : '▲ ' + p.level}</em></span>`).join('');
 }
 const GRIGNOTE = (t, seed) => { let x = seed * 9301 + 49297; return [...t].map(c => { x = (x * 9301 + 49297) % 233280; return /[\p{L}\p{N}]/u.test(c) && x / 233280 < .45 ? '_' : c; }).join(''); };
 function renderPad(me) {
@@ -349,7 +366,7 @@ function renderPad(me) {
   const grig = (ME.effects || []).includes('grignotteur'), mode = S.q.mode;
   if (mode === 'ecrit' || mode === 'proche') return renderInput(me, mode, sent);
   if (mode === 'multi' || mode === 'ordre') return renderPick(me, mode, sent, grig);
-  app.innerHTML = `${itemsBar(me)}${fin ? `<div class="gauge" id="gauge">▲ ${me.level}</div>` : ''}<div class="timer"><i id="tb"></i></div><div class="pad ${sent ? 'sent' : ''}" id="pad">${S.q.answers.map((a, i) => `<button class="k${i} ${ME.answer === i ? 'sel' : ''}" data-i="${i}"><span class="l">${'ABCD'[i]}</span><span class="t"></span></button>`).join('')}</div><p class="muted" style="text-align:center">${sent ? 'Réponse envoyée !' : 'Vite, réponds !'}</p>`;
+  app.innerHTML = `${itemsBar(me)}${fin ? `<div class="gauge sm" id="gauge">▲ ${me.level}</div>${finStand()}${S.q?.text ? `<div class="pq">${esc(S.q.text)}</div>` : ''}` : ''}<div class="timer"><i id="tb"></i></div><div class="pad ${sent ? 'sent' : ''} ${fin ? 'fin' : ''}" id="pad">${S.q.answers.map((a, i) => `<button class="k${i} ${ME.answer === i ? 'sel' : ''}" data-i="${i}"><span class="l">${'ABCD'[i]}</span><span class="t"></span></button>`).join('')}</div><p class="muted" style="text-align:center">${sent ? 'Réponse envoyée !' : 'Vite, réponds !'}</p>`;
   [...app.querySelectorAll('.pad .t')].forEach((t, i) => t.textContent = grig ? GRIGNOTE(S.q.answers[i], S.seq * 7 + i) : S.q.answers[i]);
   bindItems(me);
   if (!sent) $('pad').onclick = e => { const b = e.target.closest('button'); if (!b || $('pad').classList.contains('sent') || frozen) return; buzz(30); $('pad').classList.add('sent'); b.classList.add('sel'); net.send({ t: 'answer', choice: +b.dataset.i }); };
@@ -385,7 +402,12 @@ function renderPick(me, mode, sent, grig) {
 function renderBomb(me) {
   const h = S.players.find(p => p.id === S.bomb.holder), mine = S.bomb.holder === myId;
   const last = S.bomb.lastOk && S.bomb.lastId === myId ? (S.bomb.lastOk === 1 ? '<div class="result ok">Bonne réponse : bombe passée !</div>' : '<div class="result ko">Raté ! Elle reste chez toi…</div>') : '';
-  if (!mine || ME.answer !== null && ME.answer !== undefined) return center(`<div class="bombbig">💣</div>${last}<h1>${mine ? 'Attends la question suivante…' : esc(h?.name || '') + ' a la bombe !'}</h1><p class="muted">Bombe ${S.bomb.n} / ${S.bomb.total}</p>`);
+  if (!mine || ME.answer !== null && ME.answer !== undefined) {
+    // tout le monde voit la question et les propositions
+    const q = S.q && S.q.answers ? `<div class="pq">${esc(S.q.text)}</div><div class="pad view">${S.q.answers.map((a, i) => `<button class="k${i}" disabled><span class="l">${'ABCD'[i]}</span><span class="t">${esc(a)}</span></button>`).join('')}</div>` : '';
+    app.innerHTML = `<div class="bombhead"><span class="bombmini">💣</span><b>${mine ? 'Attends la question suivante…' : esc(h?.name || '') + ' a la bombe !'}</b><span class="muted">Bombe ${S.bomb.n} / ${S.bomb.total}</span></div>${last}${q}`;
+    return;
+  }
   buzz(60);
   app.innerHTML = `<div style="text-align:center;font-size:54px;line-height:1">💣</div><h2 style="text-align:center;margin:4px 0">Tu as la bombe ! Réponds juste pour la passer</h2><p style="text-align:center;font-weight:800;margin:0">${esc(S.q.text)}</p><div class="pad" id="pad">${S.q.answers.map((a, i) => `<button class="k${i}" data-i="${i}"><span class="l">${'ABCD'[i]}</span><span class="t"></span></button>`).join('')}</div>`;
   [...app.querySelectorAll('.pad .t')].forEach((t, i) => t.textContent = S.q.answers[i]);
@@ -400,6 +422,7 @@ let tEnd = 0, tTot = 1, tSeq = -1;
     document.querySelectorAll('.timer i').forEach(b => b.style.transform = `scaleX(${k})`);
   }
   const g = $('gauge'), me = meP(); if (g && me) g.textContent = me.out ? 'Tombé !' : '▲ ' + me.level;
+  const fs = $('fstand'); if (fs && S) { const k = S.players.map(p => p.level + (p.out ? 'x' : '')).join(','); if (fs.dataset.k !== k) { fs.dataset.k = k; fs.innerHTML = finStandInner(); } }
   requestAnimationFrame(loop);
 })();
 // ---------- malus reçus ----------

@@ -290,12 +290,27 @@ html.offline #stage::after{content:"Connexion au serveur…";position:absolute;i
 #stage.c3d #bar{z-index:4}
 #stage.c3d #main{z-index:4}
 #stage.c3d #lower{bottom:34px}
+/* lisibilité des textes sur le décor */
+#stage.s3d #v-round .title,#stage.s3d #v-bet .big,#stage.s3d #v-bet .title{text-shadow:0 4px 0 #6b3a00,0 0 26px rgba(0,0,0,.95)}
+#stage.s3d #main .sub,#stage.s3d #main .hint,#stage.s3d #v-round .num,#stage.s3d #v-round .rule,#stage.s3d .bwho{background:rgba(8,6,36,.8);border:2px solid rgba(255,255,255,.12);border-radius:16px;padding:8px 22px;width:fit-content;max-width:100%;margin-left:auto;margin-right:auto;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#stage.s3d #main .sub:empty,#stage.s3d #main .hint:empty{display:none}
+#stage.s3d .lobby .sub,#stage.s3d .lobby .hint{margin-left:0}
+#stage.s3d #main .qcard,#stage.s3d #main .qcard *{text-shadow:none}
+#stage.s3d #main .title{text-shadow:0 4px 0 #6b3a00,0 0 24px rgba(0,0,0,.9)}
+/* bombe : question et propositions visibles par tous */
+#v-bomb .bans{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;width:100%;margin-top:12px}
+#v-bomb .bans div{display:flex;align-items:center;gap:16px;background:rgba(10,6,40,.88);border:3px solid rgba(255,255,255,.2);border-radius:18px;padding:10px 20px;font-size:34px;font-weight:800;text-shadow:none}
+#v-bomb .bans b{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:28px}
+#v-bomb .bans div:nth-child(1) b{background:#2f7bff}#v-bomb .bans div:nth-child(2) b{background:#ffb02e}#v-bomb .bans div:nth-child(3) b{background:#21b866}#v-bomb .bans div:nth-child(4) b{background:#e8384f}
+#v-bomb .bans:empty{display:none}
+#v-bomb .bq{min-height:0;font-size:44px;padding:18px 30px}
+#v-bomb.wans .bwrap{position:absolute;right:-20px;top:-40px;width:160px;height:160px;margin:0}
+#v-bomb.wans .bwrap .bb{font-size:130px;line-height:160px}#v-bomb.wans .bwrap .fz{right:20px;top:10px;width:30px;height:30px}
+#v-bomb{position:relative}
 #stage.c3d.shotA:not(.nobar) #main,#stage.c3d.shotC:not(.nobar) #main,#stage.c3d.shotD:not(.nobar) #main{bottom:440px}
 #stage.cut #hostw,#stage.cut #bar,#stage.cut #c3d{opacity:0;transition:opacity .14s}
 #stage.s3d #hostw{transform:translate(var(--hx,0),var(--hy,0)) scale(var(--hs,1))}
 #stage.s3d #host .glow{bottom:-14px;left:70px;right:70px;height:46px;background:radial-gradient(closest-side,rgba(0,0,0,.75),rgba(0,0,0,0))}
-#stage.s3d #fig img{filter:drop-shadow(0 0 7px rgba(90,150,255,.55))}
-#stage.s3d #fig{-webkit-box-reflect:below -4px linear-gradient(transparent 74%,rgba(255,255,255,.2))}
 #stage.s3d #bar{left:0;right:0;top:0;bottom:0;height:auto;display:block}
 #stage.s3d.nobar #bar{display:none}
 #stage.s3d .pod{position:absolute;left:0;top:0;transform-origin:50% 100%;transform:translate(var(--x,0),var(--y,0)) scale(var(--s,1));animation:podFade .7s backwards;-webkit-box-reflect:below 2px linear-gradient(transparent 60%,rgba(255,255,255,.22))}
@@ -373,6 +388,7 @@ html.offline #stage::after{content:"Connexion au serveur…";position:absolute;i
   <section class="view" id="v-bomb">
    <div class="qhead"><span class="tag" id="bTag"></span><span class="tag" id="bPass"></span></div>
    <div class="qcard bq" id="bq"></div>
+   <div class="bans" id="bans"></div>
    <div class="bwrap"><div class="bb">💣</div><div class="fz"></div></div>
    <div class="bwho" id="bwho"></div>
   </section>
@@ -954,6 +970,9 @@ function renderBomb(s, changed) {
   Object.values(pods).forEach(el => el.classList.toggle('holder', s.phase === 'bomb' && el.dataset.id === b.holder));
   if (s.phase === 'bomb') {
     if (s.q) setT($('bq'), s.q.text);
+    const ak = s.q && s.q.answers ? s.q.text + '|' + s.q.answers.join('|') : '';
+    if ($('bans').dataset.k !== ak) { $('bans').dataset.k = ak; $('bans').innerHTML = ''; (s.q?.answers || []).forEach((a, i) => { const d = document.createElement('div'); d.innerHTML = `<b>${'ABCD'[i]}</b><span></span>`; d.lastChild.textContent = a; $('bans').appendChild(d); }); }
+    $('v-bomb').classList.toggle('wans', !!ak);
     const key = b.holder + '|' + b.lastSeq + '|' + b.lastOk;
     if (key !== lastBombKey) {
       const prev = lastBombKey; lastBombKey = key;
@@ -969,7 +988,7 @@ function renderBomb(s, changed) {
     clearInterval(tickT2);
     if (changed) {
       const l = s.players.find(p => p.id === b.loser);
-      $('bwho').className = 'bwho ko'; $('bwho').textContent = `💥 BOUM ! ${l ? l.name : ''} perd ${b.pen} points !`; setT($('bq'), 'BOUM !');
+      $('bwho').className = 'bwho ko'; $('bwho').textContent = `💥 BOUM ! ${l ? l.name : ''} perd ${b.pen} points !`; setT($('bq'), 'BOUM !'); $('bans').innerHTML = ''; $('bans').dataset.k = ''; $('v-bomb').classList.remove('wans');
       const fx = document.createElement('div'); fx.className = 'boomfx'; fx.textContent = '💥'; $('cam').appendChild(fx); setTimeout(() => fx.remove(), 1300);
       SFX.noise(1.4, .6, 80, 900); tone(60, 1, 'sine', .4, 0, 30); flash('bad'); setPose('fou_rire'); sayLine(s.event?.line || 'y6');
       if (l && pods[l.id]) { const el = pods[l.id]; el.insertAdjacentHTML('beforeend', '<div class="tag">💥</div>'); setTimeout(() => el.querySelector('.tag')?.remove(), 2300); }

@@ -17,10 +17,12 @@ const hw = document.getElementById('hostw'); cam.insertBefore(canvas, hw);
 function fitRes() {
   const W = document.documentElement.clientWidth || innerWidth, H = document.documentElement.clientHeight || innerHeight;
   const s = Math.min(W / 1920, H / 1080) * (devicePixelRatio || 1);
-  const lite = stage.classList.contains('lite') || stage.classList.contains('ultra');
-  renderer.setPixelRatio(Math.max(.5, Math.min(lite ? .75 : 1.25, s))); renderer.setSize(1920, 1080, false);
+  const q = stage.classList.contains('ultra') ? .55 : stage.classList.contains('lite') ? .7 : 1;
+  const pr = Math.max(.45, Math.min(q, s) * slow);
+  if (Math.abs(pr - renderer.getPixelRatio()) > .01) { renderer.setPixelRatio(pr); renderer.setSize(1920, 1080, false); }
 }
-fitRes(); addEventListener('resize', fitRes);
+let slow = 1;           // baisse automatique de la définition 3D si la TV peine
+fitRes(); addEventListener('resize', fitRes); setInterval(fitRes, 2000);
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(); camera.matrixAutoUpdate = false;
@@ -248,12 +250,14 @@ function animate(ch, t, dt, el) {
   const cls = el ? el.classList : { contains: () => false };
   const S = n => cls.contains(n);
   // mimique (lue sur le dessin caché du pupitre DOM)
-  const svg = el && el.querySelector('.avw svg'); const m = svg && /ex-(\w+)/.exec(svg.getAttribute('class') || '');
-  const ex = m ? m[1] : 'neutre'; if (ex !== ch.ex) { ch.ex = ex; ch.headM.map = getHead(ch.av, ex); ch.headM.needsUpdate = true; }
-  // pupitre : score et nom affichés par la page
-  const scr = el && el.querySelector('.scr'), pl = el && el.querySelector('.plate');
-  drawFace(ch.face, ch.color || '#888', scr ? scr.textContent : '0', pl ? pl.textContent : '');
-  ch.mTopS.color.set(ch.color || '#888');
+  if (readDom) {
+    const svg = el && el.querySelector('.avw svg'); const m = svg && /ex-(\w+)/.exec(svg.getAttribute('class') || '');
+    const ex = m ? m[1] : 'neutre'; if (ex !== ch.ex) { ch.ex = ex; ch.headM.map = getHead(ch.av, ex); ch.headM.needsUpdate = true; }
+    // pupitre : score et nom affichés par la page
+    const scr = el && el.querySelector('.scr'), pl = el && el.querySelector('.plate');
+    drawFace(ch.face, ch.color || '#888', scr ? scr.textContent : '0', pl ? pl.textContent : '');
+    ch.mTopS.color.set(ch.color || '#888');
+  }
   // états
   const fx = ch.fx; ['joy', 'buzz', 'sad'].forEach(n => { if (S(n) && !fx[n]) fx[n] = t; if (!S(n)) fx[n] = 0; });
   const tt = t + ch.t0;
@@ -291,33 +295,45 @@ function animate(ch, t, dt, el) {
   // éliminé / déconnecté
   const out = S('out'), off = S('off');
   const k = out ? .45 : 1;
-  ch.mats.forEach(m => { m.color.copy(m.userData.base); if (out) { const l = m.color.r * .3 + m.color.g * .59 + m.color.b * .11; m.color.setRGB(l * k, l * k, l * k); } m.transparent = off; m.opacity = off ? .45 : 1; });
+  const st = (out ? 1 : 0) + (off ? 2 : 0);
+  if (st !== ch.st) { ch.st = st; ch.mats.forEach(m => { m.color.copy(m.userData.base); if (out) { const l = m.color.r * .3 + m.color.g * .59 + m.color.b * .11; m.color.setRGB(l * k, l * k, l * k); } if (m.transparent !== off) { m.transparent = off; m.needsUpdate = true; } m.opacity = off ? .45 : 1; }); }
   ch.headM.color.setScalar(out ? .55 : 1); ch.headM.opacity = off ? .45 : 1;
 }
 
 // superpositions DOM (points gagnés, couronne, tarte, bombe…) calées sur la tête 3D
 const proj = new THREE.Vector3();
 function placeOverlay(ch, el) {
-  ch.head.getWorldPosition(proj); const wp = proj.clone();
+  // point fixe de la tête (sans l'animation) : la bulle ne tremble pas et le DOM n'est pas retouché à chaque image
+  const wp = new THREE.Vector3(0, .62 * BODY_S + (.7 + .14) * BODY_S, -.4); ch.root.localToWorld(wp);
   const c = CAMS[shot]; const m = c.view;
   const x = m[0][0] * wp.x + m[0][1] * wp.y + m[0][2] * wp.z + m[0][3], y = m[1][0] * wp.x + m[1][1] * wp.y + m[1][2] * wp.z + m[1][3], d = -(m[2][0] * wp.x + m[2][1] * wp.y + m[2][2] * wp.z + m[2][3]);
   const u = 960 - c.shift[0] + c.fpx * x / d, v = 540 + c.shift[1] - c.fpx * y / d, sc = c.fpx / d * .62 * HEAD_S * BODY_S / 197;
+  const key = shot + '|' + u.toFixed(0) + '|' + v.toFixed(0) + '|' + sc.toFixed(3);
+  if (el.dataset.k3 === key) return; el.dataset.k3 = key;
   el.style.setProperty('--w', '210px'); el.style.setProperty('--x', (u - 105).toFixed(1) + 'px'); el.style.setProperty('--y', (v - 103).toFixed(1) + 'px');
   el.style.setProperty('--s', sc.toFixed(4)); el.style.transformOrigin = '105px 103px'; el.style.zIndex = 1000 - Math.round(d * 20);
 }
 
+let podsC = null, readDom = true, nFrame = 0, perfT = 0, perfN = 0, perfSum = 0;
 function frame(now) {
   requestAnimationFrame(frame);
-  const lite = stage.classList.contains('ultra');
-  if (lite && now - last < 45) return;
+  // 30 images/s suffisent pour des personnages : la TV garde de la marge pour le reste
+  const step = stage.classList.contains('ultra') ? 48 : 32;
+  if (now - last < step) return;
   const dt = Math.min(.1, (now - last) / 1000); last = now;
+  readDom = (nFrame++ % 3) === 0;
   on = stage.classList.contains('s3d') && !stage.classList.contains('nobar');
   canvas.style.visibility = on ? 'visible' : 'hidden';
   if (!on) return;
-  const t = clock.getElapsedTime(), pods = {};
-  document.querySelectorAll('#bar .pod').forEach(e => pods[e.dataset.id] = e);
-  Object.values(chars).forEach(ch => { const el = pods[ch.id]; animate(ch, t, dt, el); if (el) placeOverlay(ch, el); });
+  const t = clock.getElapsedTime();
+  if (readDom || !podsC) { podsC = {}; document.querySelectorAll('#bar .pod').forEach(e => podsC[e.dataset.id] = e); }
+  const pods = podsC;
+  const t1 = performance.now();
+  Object.values(chars).forEach(ch => { const el = pods[ch.id]; animate(ch, t, dt, el); if (el && readDom) placeOverlay(ch, el); });
   renderer.render(scene, camera);
+  // mesure : si l'image 3D prend trop de temps, on baisse sa définition
+  perfSum += performance.now() - t1; perfN++;
+  if (now - perfT > 3000) { const avg = perfSum / perfN; perfT = now; perfSum = perfN = 0; if (avg > 14 && slow > .55) { slow -= .15; fitRes(); } }
 }
 
 stage.classList.add('c3d');
