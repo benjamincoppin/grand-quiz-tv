@@ -43,7 +43,7 @@
 
   // ---------- assemblage ----------
   let N = 0;
-  function build(id, o, e) {
+  function build(id, o, e, headOnly) {
     const sk = o.skin, uid = 'av' + id + (++N).toString(36);
     const defs = `<defs>
       <radialGradient id="${uid}s" cx="40%" cy="32%" r="75%"><stop offset="0" stop-color="${sh(sk, .35)}"/><stop offset=".55" stop-color="${sk}"/><stop offset="1" stop-color="${sh(sk, -.3)}"/></radialGradient>
@@ -51,15 +51,15 @@
       <radialGradient id="${uid}h" cx="38%" cy="25%" r="80%"><stop offset="0" stop-color="${sh(o.hair || '#333', .3)}"/><stop offset="1" stop-color="${sh(o.hair || '#333', -.3)}"/></radialGradient>
       <clipPath id="${uid}c"><ellipse cx="100" cy="95" rx="${o.headRx || 58}" ry="${o.headRy || 62}"/></clipPath>
       ${o.defs ? o.defs(uid) : ''}</defs>`;
-    const body = o.body ? o.body(uid) : `<path d="M22 222 C24 182 58 162 100 162 C142 162 176 182 178 222Z" fill="url(#${uid}o)"/>`;
-    const neck = `<path d="M84 140 h32 v28 q-16 8 -32 0Z" fill="${sh(sk, -.18)}"/>`;
+    const body = headOnly ? '' : o.body ? o.body(uid) : `<path d="M22 222 C24 182 58 162 100 162 C142 162 176 182 178 222Z" fill="url(#${uid}o)"/>`;
+    const neck = headOnly ? `<path d="M86 140 h28 v14 q-14 6 -28 0Z" fill="${sh(sk, -.18)}"/>` : `<path d="M84 140 h32 v28 q-16 8 -32 0Z" fill="${sh(sk, -.18)}"/>`;
     const head = o.head ? o.head(uid) : `<ellipse cx="42" cy="102" rx="11" ry="14" fill="${sh(sk, -.12)}"/><ellipse cx="158" cy="102" rx="11" ry="14" fill="${sh(sk, -.12)}"/>` +
       `<ellipse cx="100" cy="95" rx="${o.headRx || 58}" ry="${o.headRy || 62}" fill="url(#${uid}s)"/><ellipse cx="82" cy="62" rx="22" ry="12" fill="#fff" opacity=".18"/>`;
     const nose = o.nose !== undefined ? o.nose : `<ellipse cx="100" cy="114" rx="6" ry="4.5" fill="${sh(sk, -.15)}"/>`;
     const cheeks = e === 'joie' || o.blush ? `<circle cx="70" cy="118" r="9" fill="#ff6b8a" opacity=".3"/><circle cx="130" cy="118" r="9" fill="#ff6b8a" opacity=".3"/>` : '';
     const sweat = e === 'triste' || e === 'surpris' ? `<path class="sweat" d="M150 70 q6 10 0 14 q-6 -4 0 -14Z" fill="#7cc8ff" opacity=".85"/>` : '';
     return `<svg viewBox="0 0 200 222" xmlns="http://www.w3.org/2000/svg" class="avatar ex-${e}">${defs}
-      <ellipse cx="100" cy="218" rx="80" ry="6" fill="#000" opacity=".25"/>
+      ${headOnly ? '' : '<ellipse cx="100" cy="218" rx="80" ry="6" fill="#000" opacity=".25"/>'}
       ${o.back ? o.back(uid, e) : ''}${body}${neck}${head}${o.mid ? o.mid(uid, e) : ''}
       ${brows(e, o)}${eyes(e, o)}${nose}${cheeks}${mouth(e, o)}${o.front ? o.front(uid, e) : ''}${sweat}</svg>`;
   }
@@ -141,6 +141,9 @@
     body: u => `<path d="M22 222 C24 182 58 162 100 162 C142 162 176 182 178 222Z" fill="url(#${u}o)"/><path d="M80 170 h40 v30 q-20 16 -40 0Z" fill="#2f7bff" stroke="#ffc53d" stroke-width="3"/><path d="M100 176 v22 M90 186 h20" stroke="#ffc53d" stroke-width="4"/>`,
     front: () => `<path d="M38 96 C34 36 66 20 100 20 C134 20 166 36 162 96 L150 96 C150 60 130 48 100 48 C70 48 50 60 50 96Z" fill="#b8c0cc" stroke="#7d8696" stroke-width="3"/><path d="M38 96 L50 96 L50 140 Q44 150 38 140Z M162 96 L150 96 L150 140 Q156 150 162 140Z" fill="#b8c0cc" stroke="#7d8696" stroke-width="3"/><path d="M60 34 Q100 22 140 34" stroke="#fff" stroke-width="4" opacity=".5" fill="none"/>` };
   window.AVATAR_LIST = Object.keys(A);
+  // tête seule (sans buste) pour les personnages 3D, et description de leur tenue
+  window.AVATAR_HEAD_SVG = (id, e = 'neutre') => build(id, A[id] || A.momie, ['neutre', 'joie', 'triste', 'surpris', 'reflechit'].includes(e) ? e : 'neutre', true);
+  window.AVATAR_SPEC = id => { const o = A[id] || A.momie; return { skin: o.skin, outfit: o.outfit, hair: o.hair }; };
   window.AVATAR_NAME = id => (A[id] || A.momie).name;
   window.AVATAR_SVG = (id, e = 'neutre') => build(id, A[id] || A.momie, ['neutre', 'joie', 'triste', 'surpris', 'reflechit'].includes(e) ? e : 'neutre');
 })();
